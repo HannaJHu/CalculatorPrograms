@@ -77,15 +77,16 @@ def fmt_matrix(m) -> list[str]:
 
 
 # ---------------------------------------------------------------- tokenizer
-FUNCS = ["round(", "√(", "max(", "min(", "abs(", "cos(", "sin(", "tan⁻¹(", "R►Pθ(",
+FUNCS = ["sub(", "round(", "√(", "max(", "min(", "abs(", "cos(", "sin(", "tan⁻¹(", "R►Pθ(",
          "R►Pr(", "dim(", "not(", "int(", "iPart(", "fPart("]
-NAMES = ["Xmin", "Xmax", "Ymin", "Ymax"] + [f"Str{i}" for i in range(10)]
+NAMES = ["getKey", "Xmin", "Xmax", "Ymin", "Ymax"] + [f"Str{i}" for i in range(10)]
 KEYWORDS = [" and ", " or "]
 TOKEN_RE = re.compile(
     "|".join([
         r'"(?P<str>[^"→]*)"?',
         r"(?P<num>(\d+\.?\d*|\.\d+)(ᴇ⁻?\d+)?)",
         r"(?P<mat>\[[A-J]\])",
+        r"(?P<lst>ʟ[A-Zθ][A-Z0-9θ]{0,4})",
         "(?P<func>" + "|".join(re.escape(f) for f in FUNCS) + ")",
         "(?P<name>" + "|".join(re.escape(n) for n in NAMES) + ")",
         r"(?P<kw> and | or )",
@@ -117,7 +118,7 @@ def tokenize(s: str):
 # ---------------------------------------------------------------- parser
 PREC = {"or": 1, "and": 2, "=": 3, "≠": 3, "<": 3, ">": 3, "≤": 3, "≥": 3,
         "+": 4, "-": 4, "*": 5, "/": 5}
-STARTERS = {"num", "var", "mat", "func", "name", "pi", "str"}
+STARTERS = {"num", "var", "mat", "func", "name", "pi", "str", "lst"}
 
 
 class Parser:
@@ -205,7 +206,20 @@ class Parser:
             if val not in c.vars:
                 c.vars[val] = 0.0
             return c.vars[val]
+        if kind == "lst":
+            if val not in c.lists:
+                raise TIError(f"ERR:UNDEFINED {val}")
+            lst = c.lists[val]
+            if self.peek()[1] == "(":
+                self.take()
+                (i,) = self.args()
+                if not (1 <= i <= len(lst)) or i != int(i):
+                    raise TIError("ERR:INVALID DIM list index")
+                return lst[int(i) - 1]
+            return lst[:]
         if kind == "name":
+            if val == "getKey":
+                return c.getkey()
             if val.startswith("Str"):
                 if val not in c.strs:
                     raise TIError(f"ERR:UNDEFINED {val}")
@@ -295,6 +309,7 @@ class Calc:
         self.script = list(script)
         self.vars = {}
         self.strs = {}
+        self.lists = {}
         self.mats = {}
         self.window = {"Xmin": -10.0, "Xmax": 10.0, "Ymin": -10.0, "Ymax": 10.0}
         self.home = [[" "] * 26 for _ in range(10)]
@@ -339,7 +354,12 @@ class Calc:
             if a[0] < 0:
                 raise TIError("ERR:NONREAL ANS")
             return math.sqrt(a[0])
-        if f == "abs(": return abs(a[0])
+        if f == "abs(": return [abs(x) for x in a[0]] if isinstance(a[0], list) else abs(a[0])
+        if f == "sub(":
+            st, i, n = a
+            if i < 1 or n < 1 or i + n - 1 > len(st):
+                raise TIError("ERR:DOMAIN sub(")
+            return st[int(i) - 1:int(i) - 1 + int(n)]
         if f == "max(": return max(a[0]) if isinstance(a[0], list) else max(a)
         if f == "min(": return min(a[0]) if isinstance(a[0], list) else min(a)
         if f == "cos(": return math.cos(self.trig_in(a[0]))
@@ -429,6 +449,18 @@ class Calc:
             text = []
         self.shots.append(Shot(label, img, text))
 
+    KEYCODES = {"↑": 25, "↓": 34, "⏎": 105, "CLR": 45}
+
+    def getkey(self):
+        if not self.script:
+            raise NeedInput("script ran out at getKey")
+        k = self.script[0]
+        if k not in self.KEYCODES:
+            raise TIError(f"script gave {k!r} but the program is waiting for a key press")
+        self.snap(f"key {k}")
+        self.script.pop(0)
+        return float(self.KEYCODES[k])
+
     def next_key(self, kind, prompt=""):
         if not self.script:
             raise NeedInput(f"script ran out at {kind} {prompt}")
@@ -503,7 +535,36 @@ class Calc:
         if line == "End":
             if not self.blocks:
                 raise TIError("ERR:SYNTAX End without block")
+            top = self.blocks[-1]
+            if isinstance(top, tuple) and top[0] == "For":
+                _, var, end, start_pc = top
+                self.vars[var] += 1
+                if self.vars[var] <= end:
+                    return start_pc + 1
+                self.blocks.pop()
+                return nxt
+            if isinstance(top, tuple) and top[0] == "Repeat":
+                _, cond, start_pc = top
+                if self.ev(cond):
+                    self.blocks.pop()
+                    return nxt
+                return start_pc + 1
             self.blocks.pop()
+            return nxt
+        if line.startswith("For("):
+            m = re.fullmatch(r"For\(([A-Zθ]),(.*)\)?", line)
+            var = m.group(1)
+            a, b = self.ev_args(m.group(2).rstrip(")"))
+            self.vars[var] = float(a)
+            if a > b:
+                j, _ = self.skip_block(pc, False)
+                return j + 1
+            self.blocks.append(("For", var, b, pc))
+            return nxt
+        if line.startswith("Repeat "):
+            self.blocks.append(("Repeat", line[7:], pc))
+            return nxt
+        if line.startswith("DelVar ") or line in ("Normal", "Float", "Full"):
             return nxt
         if line in ("ClrHome",):
             self.home = [[" "] * 26 for _ in range(10)]; self.cursor = 0; self.screen = "home"
@@ -574,7 +635,7 @@ class Calc:
         if line.startswith("Text("):
             a = self.ev_args(line[5:])
             r, c = a[0], a[1]
-            if not (0 <= r <= 164 and 0 <= c <= 264) or r != int(r) and False:
+            if not (0 <= r <= 164 and 0 <= c <= 264) or r != int(r) or c != int(c):
                 raise TIError(f"ERR:DOMAIN Text({r},{c})")
             s = "".join(x if isinstance(x, str) else fmt(x) for x in a[2:])
             self.draw_text(int(r), int(c), s)
@@ -628,6 +689,22 @@ class Calc:
             if not isinstance(val, str):
                 raise TIError("ERR:DATA TYPE")
             self.strs[target] = val
+        elif re.fullmatch(r"dim\(ʟ\w+\)", target):
+            name = target[4:-1]
+            old = self.lists.get(name, [])
+            n = int(val)
+            self.lists[name] = (old + [0.0] * n)[:n]
+        elif re.fullmatch(r"ʟ\w+", target):
+            self.lists[target] = [float(x) for x in val]
+        elif re.fullmatch(r"ʟ\w+\(.*\)", target):
+            name, idx = target.split("(", 1)
+            (i,) = self.ev_args(idx)
+            lst = self.lists.get(name)
+            if lst is None or not (1 <= i <= len(lst) + 1):
+                raise TIError("ERR:INVALID DIM list store")
+            if i == len(lst) + 1:
+                lst.append(0.0)
+            lst[int(i) - 1] = float(val)
         elif re.fullmatch(r"dim\(\[[A-J]\]\)", target):
             name = target[4:7]
             r, c = int(val[0]), int(val[1])
@@ -762,6 +839,7 @@ def render_menu(title, items):
     d.rectangle([0, 30 * SCALE, 320 * SCALE, 30 * SCALE + ch], fill=(30, 30, 30))
     d.text((4 * SCALE, 30 * SCALE), title, fill="white", font=f)
     for i, t in enumerate(items):
+        t = f"{i + 1}:{t}"
         y = 30 * SCALE + (i + 1) * ch
         if i == 0:
             d.rectangle([0, y, 320 * SCALE, y + ch], fill=(0, 0, 120))
@@ -774,7 +852,7 @@ def render_menu(title, items):
 def load_program():
     prog = TIProgram.open(str(ROOT / "MOHR.8xp"))
     text = prog.string().replace("\\'", "'")
-    return text.split("\n")
+    return [l.rstrip(" ") for l in text.split("\n")]
 
 
 def run_script(script, label="run"):

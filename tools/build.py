@@ -75,7 +75,20 @@ def build():
             data += b"\x3f"  # newline token
         data += b
     swap = {v[1]: v[2] for v in STANDINS.values()}
-    fixed = b"".join(swap.get(t, t) for t in split_tokens(bytes(data)))
+    toks = [swap.get(t, t) for t in split_tokens(bytes(data))]
+    # Safety check: a lowercase letter outside a string means a command name
+    # was not recognised (the calculator would show ERR:SYNTAX).
+    in_str, line_no = False, 1
+    for t in toks:
+        if t == b"\x3f":
+            in_str, line_no = False, line_no + 1
+        elif t == b"\x2a":
+            in_str = not in_str
+        elif t == b"\x04":
+            in_str = False
+        elif not in_str and len(t) == 2 and t[0] == 0xBB and 0xB0 <= t[1] <= 0xCA:
+            raise SystemExit(f"line {line_no}: lowercase letter outside a string: {lines[line_no - 1]}")
+    fixed = b"".join(toks)
     prog = TIProgram(name="MOHR")
     prog.data = fixed
     prog.save(str(OUT), model=TI_84PCE)

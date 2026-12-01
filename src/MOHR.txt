@@ -1,8 +1,11 @@
 ClrHome
 Degree
+Normal
+Float
+Full
 StoreGDB 9
-FnOff
-PlotsOff
+FnOff 
+PlotsOff 
 AxesOff
 GridOff
 LabelOff
@@ -38,10 +41,205 @@ TextColor(DARKGRAY)
 Text(132,40,"BME tissue mechanics helper")
 Text(148,70,"press ENTER to start")
 TextColor(BLACK)
-Pause
+Pause 
 Lbl 0
 0→Z
-Menu("MOHR'S CIRCLE GUIDE","1 STRESS CIRCLE",1,"2 STRAIN CIRCLE",2,"3 TURN BY ANGLE θ",3,"4 TISSUE TESTS",4,"5 BONE BENDING",5,"6 DEFINITIONS",6,"7 FORMULA SHEET",7,"8 HOW TO USE",8,"9 QUIT",Q)
+0→J
+Menu("MOHR'S CIRCLE GUIDE","EXAM SOLVER",JM,"STRESS STEPS",1,"STRAIN STEPS",2,"TURN BY ANGLE θ",3,"TISSUE TESTS",4,"BONE BENDING",5,"DEFINITIONS",6,"FORMULAS + HELP",7,"QUIT",Q)
+Lbl JM
+Menu("EXAM SOLVER","STRESS ELEMENT",J1,"FORCES ON A PLATE",J2,"STRAIN ELEMENT",J3,"TURN BY ANGLE θ",J4,"TISSUE PULL TEST",J5,"BONE BENDING",J6,"MAIN MENU",0)
+Lbl J1
+1→J
+0→P
+3→N
+"STRESS ELEMENT GIVENS"→Str4
+"σ₁₁ (normal x)σ₂₂ (normal y)σ₁₂ (shear)   "→Str3
+{90,⁻60,20}→ʟMOHD
+Goto F0
+Lbl J2
+2→J
+8→P
+5→N
+"FORCES ON A PLATE"→Str4
+"Fx (N)        Fy (N)        Fshear (N)    side L (mm)   thick h (mm)  "→Str3
+{200,350,0,20,2}→ʟMOHD
+Goto F0
+Lbl J3
+3→J
+16→P
+3→N
+"STRAIN ELEMENT GIVENS"→Str4
+"ε₁₁ (normal x)ε₂₂ (normal y)γ₁₂ (eng.)    "→Str3
+{.0005,⁻.0003,.0004}→ʟMOHD
+Goto F0
+Lbl J4
+4→J
+24→P
+4→N
+"TURN BY θ GIVENS"→Str4
+"σ₁₁ (normal x)σ₂₂ (normal y)σ₁₂ (shear)   θ (degrees)   "→Str3
+{90,⁻60,20,30}→ʟMOHD
+Goto F0
+Lbl J5
+5→J
+32→P
+6→N
+"TISSUE PULL TEST GIVENS"→Str4
+"mass (grams)  or F (N)      width w (mm)  thick t (mm)  L₀ (mm)       L new (mm)    "→Str3
+{250,0,15,1,20,25}→ʟMOHD
+Goto F0
+Lbl J6
+6→J
+40→P
+4→N
+"BONE BENDING GIVENS"→Str4
+"F (N)         span L (mm)   radius r (mm) or diam d (mm)"→Str3
+{100000,300,35,0}→ʟMOHD
+Goto F0
+Lbl F0
+48→dim(ʟMOHR)
+0→X
+For(Y,1,N)
+X+abs(ʟMOHR(P+Y))→X
+End
+If X=0
+Then
+For(Y,1,N)
+ʟMOHD(Y)→ʟMOHR(P+Y)
+End
+End
+1→I
+1→D
+0→Y
+Repeat Y
+If D
+Then
+ClrHome
+Output(1,1,Str4)
+For(X,1,N)
+Output(X+1,2,sub(Str3,14X-13,14))
+Output(X+1,16,round(ʟMOHR(P+X),6))
+End
+Output(10,2,"SOLVE ►")
+Output(10,12,"↑↓ ENTER=edit")
+0→D
+End
+Output(I+1+(I>N)(8-N),1,"►")
+0→X
+Repeat X
+getKey→X
+End
+Output(I+1+(I>N)(8-N),1," ")
+If X=25
+I-1→I
+If X=34
+I+1→I
+If I<1
+N+1→I
+If I>N+1
+1→I
+If X=45
+2→Y
+If X=105 and I=N+1
+1→Y
+If X=105 and I≤N
+Then
+ClrHome
+Disp "TYPE A NEW VALUE FOR:"
+Disp sub(Str3,14I-13,14)
+Disp "It is now:"
+Disp ʟMOHR(P+I)
+Disp "Negative: use (⁻) key"
+Input "New value = ",X
+X→ʟMOHR(P+I)
+1→D
+End
+End
+If Y=2
+Goto JM
+If J=1
+Goto K1
+If J=2
+Goto K2
+If J=3
+Goto K3
+If J=4
+Goto K4
+If J=5
+Goto K5
+Goto K6
+Lbl K1
+ʟMOHR(1)→A
+ʟMOHR(2)→B
+ʟMOHR(3)→C
+1→K
+"σ"→Str1
+"τ"→Str2
+2→Z
+Goto S0
+Lbl K2
+abs(ʟMOHR(12)*ʟMOHR(13))→G
+If G=0
+Goto 4Z
+ʟMOHR(9)/G→A
+ʟMOHR(10)/G→B
+ʟMOHR(11)/G→C
+ClrHome
+Output(1,1,"PLATE STRESSES (MPa)")
+Output(2,1,"A = L h =")
+Output(2,11,round(G,4))
+Output(2,23,"mm²")
+Output(3,1,"σ₁₁ = Fx/A =")
+Output(3,14,round(A,5))
+Output(4,1,"σ₂₂ = Fy/A =")
+Output(4,14,round(B,5))
+Output(5,1,"σ₁₂ = Fshear/A =")
+Output(5,18,round(C,5))
+Output(6,1,"(x = 1, y = 2)")
+Output(7,1,"N/mm² = MPa")
+Output(8,1,"Next: all Mohr's circle")
+Output(9,1,"answers from these.")
+Output(10,1,"         [ENTER] next ►")
+Pause 
+1→K
+"σ"→Str1
+"τ"→Str2
+2→Z
+Goto S0
+Lbl K3
+ʟMOHR(17)→A
+ʟMOHR(18)→B
+ʟMOHR(19)/2→C
+2→K
+"ε"→Str1
+"ε₁₂"→Str2
+2→Z
+Goto S0
+Lbl K4
+ʟMOHR(25)→A
+ʟMOHR(26)→B
+ʟMOHR(27)→C
+ʟMOHR(28)→W
+3→K
+"σ"→Str1
+"τ"→Str2
+Goto 3V
+Lbl K5
+ʟMOHR(33)/1000*9.81→N
+If ʟMOHR(34)≠0
+ʟMOHR(34)→N
+ʟMOHR(35)→W
+ʟMOHR(36)→G
+ʟMOHR(37)→P
+ʟMOHR(38)→Q
+Goto 4V
+Lbl K6
+ʟMOHR(41)→N
+ʟMOHR(42)→W
+ʟMOHR(43)→G
+If G=0
+ʟMOHR(44)/2→G
+Goto 5S
 Lbl 1
 1→K
 "σ"→Str1
@@ -57,7 +255,7 @@ Output(7,1,"  σ = [σ₁₁  σ₁₂]")
 Output(8,1,"      [σ₂₁  σ₂₂]")
 Output(9,1,"Tension +, compression ⁻")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Disp "ENTER YOUR STRESSES"
 Disp "Same unit for all three"
@@ -83,15 +281,15 @@ Output(7,1,"ε₁₂ = γ₁₂/2 (tensor shear)")
 Output(8,1,"γ₁₂ = engineering shear")
 Output(9,1,"Stretch +, shorten ⁻")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Disp "ENTER YOUR STRAINS"
-Disp "Plain numbers (0.002) or"
-Disp "all in % . Same for all."
+Disp "Use decimals (0.002) or %"
+Disp "but the same for all."
 Disp ""
 Input "ε₁₁ = ",A
 Input "ε₂₂ = ",B
-Menu("SHEAR STRAIN GIVEN AS","1 γ₁₂ (engineering)",2A,"2 ε₁₂ (tensor)",2B)
+Menu("SHEAR STRAIN GIVEN AS","γ₁₂ (engineering)",2A,"ε₁₂ (tensor)",2B)
 Lbl 2A
 ClrHome
 Disp "γ₁₂ is engineering shear"
@@ -102,7 +300,7 @@ C/2→C
 Output(6,1,"ε₁₂ = γ₁₂/2 =")
 Output(6,15,round(C,6))
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 Goto S0
 Lbl 2B
 ClrHome
@@ -121,6 +319,8 @@ D-R→F
 If R>0
 R►Pθ(H,C)→T
 T/2→θ
+If Z=2
+Goto R1
 Lbl S1
 ClrHome
 Output(1,1,"STEP 1 OF 6: POINT X")
@@ -135,7 +335,7 @@ Output(7,1,"axis 1 (x).")
 Output(8,1,"Across: "+Str1+" (normal)")
 Output(9,1,"Up:     "+Str2+" (shear)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"STEP 2 OF 6: POINT Y")
 Output(2,1,"Plot Y = ("+Str1+"₂₂ , ⁻"+Str1+"₂₁)")
@@ -147,9 +347,9 @@ Output(5,1,"Y = the y-face (axis 2).")
 Output(6,1,Str1+"₂₁ = "+Str1+"₁₂ (the matrix")
 Output(7,1,"is symmetric). Flip its")
 Output(8,1,"sign so X and Y land on")
-Output(9,1,"opposite ends of a line.")
+Output(9,1,"both ends of one diameter")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"STEP 3 OF 6: CENTER")
 Output(2,1,Str1+"c = (1/2)("+Str1+"₁₁ + "+Str1+"₂₂)")
@@ -162,7 +362,7 @@ Output(6,1,"two normal values. It is")
 Output(7,1,"on the "+Str1+" axis ("+Str2+" = 0),")
 Output(8,1,"halfway from X to Y.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"STEP 4 OF 6: RADIUS")
 Output(2,1,"r = √(h² + "+Str1+"₁₂²)")
@@ -176,7 +376,7 @@ Output(7,1,"to X (and to Y).")
 Output(8,1,"CAREFUL: h uses MINUS")
 Output(9,1,"("+Str1+"₁₁ - "+Str1+"₂₂), not plus!")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"STEP 5 OF 6: DRAW CIRCLE")
 Output(2,1,"Center = ("+Str1+"c , 0)")
@@ -187,10 +387,10 @@ Output(4,9,round(R,4))
 Output(5,1,"The circle goes through")
 Output(6,1,"X and Y. Every point on")
 Output(7,1,"it = one plane's values.")
-Output(8,1,"2θ on circle = θ in real")
-Output(9,1,"life (angles double).")
+Output(8,1,"Circle angle = 2 × real")
+Output(9,1,"angle (2θ on the circle).")
 Output(10,1,"   [ENTER] draw circle ►")
-Pause
+Pause 
 1→Z
 Goto G1
 Lbl S6
@@ -220,7 +420,7 @@ Output(8,1,"γmax = biggest shear")
 End
 Output(9,1,"("+Str1+"₁ ≥ "+Str1+"₂ always)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"PRINCIPAL ANGLE θp")
 If R=0
@@ -240,14 +440,16 @@ Output(4,9,round(θ,3))
 Output(5,1,"Turn the element by θp")
 Output(6,1,"(+ = counterclockwise) to")
 Output(7,1,"reach "+Str1+"₁ with "+Str2+" = 0.")
-Output(8,1,"Max shear: θp+45 or θp-45")
-Output(9,1,"(Calc uses R►Pθ(h,"+Str1+"₁₂))")
+Output(8,1,"Max τ at θp+45° or θp-45°")
+Output(9,1,"h<0: tan⁻¹ answer +/-180°")
 End
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 Lbl R0
-Menu("WHAT NEXT?","1 DRAW THE CIRCLE",G1,"2 ANSWER SUMMARY",R1,"3 MATRIX VIEW",M1,"4 STEPS AGAIN",S1,"5 NEW NUMBERS",RN,"6 MAIN MENU",0)
+Menu("WHAT NEXT?","DRAW THE CIRCLE",G1,"ANSWER SUMMARY",R1,"MATRIX VIEW",M1,"STEPS AGAIN",S1,"NEW NUMBERS",RN,"MAIN MENU",0)
 Lbl RN
+If J>0
+Goto JM
 If K=2
 Goto 2
 Goto 1
@@ -256,35 +458,35 @@ ClrHome
 Output(1,1,"ANSWER SUMMARY")
 Output(2,1,Str1+"c   =")
 Output(2,8,round(D,4))
-Output(2,19,"center")
+Output(2,21,"center")
 Output(3,1,"r    =")
 Output(3,8,round(R,4))
-Output(3,19,"radius")
+Output(3,21,"radius")
 Output(4,1,Str1+"₁   =")
 Output(4,8,round(E,4))
-Output(4,19,"max")
+Output(4,21,"max")
 Output(5,1,Str1+"₂   =")
 Output(5,8,round(F,4))
-Output(5,19,"min")
+Output(5,21,"min")
 If K=1
 Then
 Output(6,1,"τmax =")
 Output(6,8,round(R,4))
-Output(6,19,"shear")
+Output(6,21,"shear")
 Else
 Output(6,1,"γmax =")
 Output(6,8,round(2R,4))
-Output(6,19,"= 2r")
+Output(6,21,"= 2r")
 End
 Output(7,1,"2θp  =")
 Output(7,8,round(T,3))
-Output(7,19,"circle")
+Output(7,21,"circle")
 Output(8,1,"θp   =")
 Output(8,8,round(θ,3))
-Output(8,19,"element")
-Output(9,1,"θs = θp+45° or θp-45°")
+Output(8,21,"turn")
+Output(9,1,"τmax plane: θp+45 or θp-45")
 Output(10,1,"        [ENTER] back ►")
-Pause
+Pause 
 Goto R0
 Lbl M1
 {2,2}→dim([J])
@@ -301,7 +503,7 @@ Output(7,1,"Diagonal = normal values")
 Output(8,1,"Off-diagonal = shear")
 Output(9,1,"("+Str1+"₁₂ = "+Str1+"₂₁: symmetric)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 cos(θ)→I
 sin(θ)→O
 [[I,O][⁻O,I]]→[H]
@@ -317,7 +519,7 @@ Output(4,17,round(θ,3))
 Output(8,1,"Diagonal = "+Str1+"₁ and "+Str1+"₂")
 Output(9,1,"Off-diag = 0: NO shear!")
 Output(10,1,"        [ENTER] back ►")
-Pause
+Pause 
 Goto R0
 Lbl G1
 F→X
@@ -330,13 +532,14 @@ max({(Y-X)/190,2R/100})→S
 If S=0
 max({abs(D)/50,.05})→S
 (X+Y)/2→M
+max({S,abs(M)/1ᴇ7})→S
 M-132S→Xmin
 M+132S→Xmax
 ⁻82S→Ymin
 82S→Ymax
-FnOff
-PlotsOff
-AxesOn
+FnOff 
+PlotsOff 
+AxesOn 
 GridOff
 LabelOff
 CoordOff
@@ -369,35 +572,35 @@ If K=1 or K=3
 Text(152,1,"τmax=",round(R,3),"   2θp=",round(T,2),"°")
 If K=2
 Text(152,1,"γmax=",round(2R,3),"   2θp=",round(T,2),"°")
-max({0,min({150,(82S-C)/S-14})})→I
-max({0,min({240,(A-M)/S+132+3})})→O
+int(max({0,min({150,(82S-C)/S-14})}))→I
+int(max({0,min({240,(A-M)/S+132+3})}))→O
 TextColor(MAGENTA)
 Text(I,O,"X")
-max({0,min({150,(82S+C)/S+2})})→I
-max({0,min({240,(B-M)/S+132+3})})→O
+int(max({0,min({150,(82S+C)/S+2})}))→I
+int(max({0,min({240,(B-M)/S+132+3})}))→O
 TextColor(NAVY)
 Text(I,O,"Y")
 If K=3
 Then
-max({0,min({150,(82S-U)/S-14})})→I
-max({0,min({240,(P-M)/S+132+3})})→O
+int(max({0,min({150,(82S-U)/S-14})}))→I
+int(max({0,min({240,(P-M)/S+132+3})}))→O
 TextColor(BROWN)
 Text(I,O,"X'")
 End
-max({0,min({150,(82S)/S+3})})→I
-max({0,min({240,(E-M)/S+132+3})})→O
+int(max({0,min({150,(82S)/S+3})}))→I
+int(max({0,min({240,(E-M)/S+132+3})}))→O
 TextColor(GREEN)
 Text(I,O,Str1+"₁")
-max({0,min({240,(F-M)/S+132-16})})→O
+int(max({0,min({240,(F-M)/S+132-16})}))→O
 Text(I,O,Str1+"₂")
-(0-M)/S+132→O
+int((0-M)/S+132)→O
 TextColor(DARKGRAY)
 If O≥0 and O≤250
 Text(28,O+4,Str2)
 Text(84,252,Str1)
 TextColor(BLACK)
 DispGraph
-Pause
+Pause 
 If Z=1
 Goto S6
 If K=3
@@ -418,6 +621,7 @@ Input "σ₂₂ = ",B
 Input "σ₁₂ = ",C
 Lbl 3T
 Input "θ (degrees) = ",W
+Lbl 3V
 (A+B)/2→D
 (A-B)/2→H
 sqrt(H²+C²)→R
@@ -444,7 +648,7 @@ Output(7,1,"σ'₁₂=⁻h sin2θ+σ₁₂cos2θ")
 Output(8,6,round(U,4))
 Output(9,1,"Check: σ'₁₁+σ'₂₂=σ₁₁+σ₂₂")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 {2,2}→dim([J])
 A→[J](1,1)
 C→[J](1,2)
@@ -464,14 +668,16 @@ Disp round([I],4)
 Output(8,1,"On the circle, X' is 2θ")
 Output(9,1,"away from X (clockwise).")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 Lbl R3
-Menu("TURN RESULTS","1 DRAW CIRCLE + X'",G1,"2 SEE FORMULAS AGAIN",R4,"3 TRY ANOTHER θ",R5,"4 NEW STRESSES",3,"5 MAIN MENU",0)
+Menu("TURN RESULTS","DRAW CIRCLE + X'",G1,"SEE FORMULAS AGAIN",R4,"TRY ANOTHER θ",R5,"NEW STRESSES",3,"MAIN MENU",0)
 Lbl R5
 ClrHome
+Disp "Same σ₁₁, σ₂₂, σ₁₂ kept."
+Disp ""
 Goto 3T
 Lbl 4
-Menu("TISSUE TESTS","1 STRESS σ = F/A",41,"2 STRAIN ε = ΔL/L₀",42,"3 YOUNG'S MODULUS E",43,"4 2-WAY PULL + MOHR",44,"5 MAIN MENU",0)
+Menu("TISSUE TESTS","STRESS σ = F/A",41,"STRAIN ε = ΔL/L₀",42,"YOUNG'S MODULUS E",43,"2-WAY PULL + MOHR",44,"MAIN MENU",0)
 Lbl 41
 ClrHome
 Output(1,1,"STRESS σ = F / A")
@@ -481,30 +687,30 @@ Output(4,1,"    on (mm²)")
 Output(5,1,"N/mm² = MPa")
 Output(6,1,"1 MPa = 1000 kPa")
 Output(10,1,"         [ENTER] next ►")
-Pause
-Menu("FORCE GIVEN AS","1 FORCE F (N)",4F,"2 MASS m (grams)",4G)
+Pause 
+Menu("FORCE GIVEN AS","FORCE F (N)",4F,"MASS m (grams)",4G)
 Lbl 4F
 ClrHome
 Input "F (N) = ",N
 Goto 4H
 Lbl 4G
 ClrHome
-Disp "F = m g, g = 9.81 m/s²"
+Disp "F = m×g, g = 9.81 m/s²"
 Disp ""
-Input "m (g) = ",N
+Input "m (grams) = ",N
 N/1000*9.81→N
 Output(5,1,"F = m g =")
 Output(5,11,round(N,4))
 Output(5,22," N")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 Lbl 4H
-Menu("AREA SHAPE","1 RECTANGLE w × t",4R,"2 CIRCLE (radius r)",4C)
+Menu("AREA SHAPE","RECTANGLE w × t",4R,"CIRCLE (radius r)",4C)
 Lbl 4R
 ClrHome
 Input "width w (mm) = ",W
 Input "thickness t (mm) = ",G
-WG→G
+abs(WG)→G
 Goto 4P
 Lbl 4C
 ClrHome
@@ -513,7 +719,7 @@ piG²→G
 Lbl 4P
 If G=0
 Goto 4Z
-Menu("PULL OR PUSH?","1 PULL (tension, +)",4S,"2 PUSH (compression, ⁻)",4T)
+Menu("PULL OR PUSH?","PULL (tension, +)",4S,"PUSH (compression, ⁻)",4T)
 Lbl 4T
 ⁻abs(N)→N
 Goto 4U
@@ -525,10 +731,10 @@ ClrHome
 Output(1,1,"STRESS RESULT")
 Output(2,1,"F =")
 Output(2,6,round(N,4))
-Output(2,20,"N")
+Output(2,22,"N")
 Output(3,1,"A =")
 Output(3,6,round(G,4))
-Output(3,20,"mm²")
+Output(3,22,"mm²")
 Output(4,1,"σ = F/A =")
 Output(4,11,round(L,5))
 Output(4,22,"MPa")
@@ -542,8 +748,8 @@ Output(7,1,"Positive = tension")
 Output(8,1,"Pulling on one axis only:")
 Output(9,1,"σ₁₁ = σ, σ₂₂ = σ₁₂ = 0")
 Output(10,1,"         [ENTER] next ►")
-Pause
-Menu("NEXT","1 MOHR'S CIRCLE (MPa)",4M,"2 TISSUE MENU",4,"3 MAIN MENU",0)
+Pause 
+Menu("NEXT","MOHR'S CIRCLE (MPa)",4M,"TISSUE MENU",4,"MAIN MENU",0)
 Lbl 4M
 L→A
 0→B
@@ -558,7 +764,9 @@ Output(1,1,"AREA IS 0")
 Output(2,1,"Area must not be zero.")
 Output(3,1,"Please try again.")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
+If J>0
+Goto JM
 Goto 4
 Lbl 42
 ClrHome
@@ -587,7 +795,7 @@ Output(6,1,"Positive = it stretched")
 If L<0
 Output(6,1,"Negative = it shortened")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
 Goto 4
 Lbl 4Y
 ClrHome
@@ -595,7 +803,7 @@ Output(1,1,"L₀ IS 0")
 Output(2,1,"Original length must not")
 Output(3,1,"be zero. Try again.")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
 Goto 4
 Lbl 43
 ClrHome
@@ -607,19 +815,20 @@ Output(5,1,"E = σ / ε  (σ = E ε)")
 Output(6,1,"Big E = stiff tissue")
 Output(7,1,"Small E = soft tissue")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Disp "Use mm and grams."
 Disp ""
-Input "mass m (g) = ",N
+Input "mass (grams) = ",N
 Input "width w (mm) = ",W
 Input "thick t (mm) = ",G
 Input "L₀ (mm) = ",P
 Input "L new (mm) = ",Q
+N/1000*9.81→N
+Lbl 4V
 If WG=0 or P=0 or Q=P
 Goto 4X
-N/1000*9.81→N
-WG→G
+abs(WG)→G
 N/G→L
 (Q-P)/P→Y
 L/Y→X
@@ -642,9 +851,13 @@ Output(6,22,"MPa")
 Output(7,1,"  =")
 Output(7,10,round(1000X,4))
 Output(7,22,"kPa")
-Output(8,1,"Linear: σ = E × ε")
+Output(8,1,"ε in % =")
+Output(8,10,round(100Y,4))
+Output(9,1,"Linear: σ = E × ε")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
+If J>0
+Goto JM
 Goto 4
 Lbl 4X
 ClrHome
@@ -653,7 +866,9 @@ Output(2,1,"Width, thickness and L₀")
 Output(3,1,"must not be 0, and L")
 Output(4,1,"must differ from L₀.")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
+If J>0
+Goto JM
 Goto 4
 Lbl 44
 ClrHome
@@ -665,7 +880,7 @@ Output(5,1,"σxx = Fx / (L h)")
 Output(6,1,"σyy = Fy / (L h)")
 Output(7,1,"Pull = +, push = ⁻ (N)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Input "Fx (N) = ",N
 Input "Fy (N) = ",O
@@ -673,8 +888,8 @@ Input "side L (mm) = ",W
 Input "thick h (mm) = ",G
 If WG=0
 Goto 4Z
-N/(WG)→A
-O/(WG)→B
+N/abs(WG)→A
+O/abs(WG)→B
 0→C
 ClrHome
 Output(1,1,"PLATE STRESSES (MPa)")
@@ -688,7 +903,7 @@ Output(7,1,"    [ 0   σyy]")
 Output(8,1,"Next: Mohr's circle with")
 Output(9,1,"σ₁₁ = σxx, σ₂₂ = σyy")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 1→K
 "σ"→Str1
 "τ"→Str2
@@ -703,11 +918,11 @@ Output(5,1,"Top = squeezed (compress)")
 Output(6,1,"Bottom = pulled (tension)")
 Output(7,1,"Use N and mm: σ in MPa")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Input "F (N) = ",N
 Input "span L (mm) = ",W
-Menu("SIZE GIVEN AS","1 RADIUS r",5R,"2 DIAMETER d",5D)
+Menu("SIZE GIVEN AS","RADIUS r",5R,"DIAMETER d",5D)
 Lbl 5D
 ClrHome
 Input "diameter d (mm) = ",G
@@ -717,17 +932,20 @@ Lbl 5R
 ClrHome
 Input "radius r (mm) = ",G
 Lbl 5S
+abs(G)→G
 If G=0
 Goto 5Z
 NW/4→M
 pi/4*G^4→I
+If I=0
+Goto 5Z
 MG/I→S
 ClrHome
 Output(1,1,"BENDING RESULT")
-Output(2,1,"M = F L/4  =")
-Output(2,14,round(M,4))
-Output(3,1,"I = πr^4/4 =")
-Output(3,14,round(I,4))
+Output(2,1,"M=FL/4 (N mm)=")
+Output(2,15,round(M,4))
+Output(3,1,"I=πr^4/4(mm^4)=")
+Output(3,16,round(I,4))
 Output(4,1,"σxx = ⁻M y / I")
 Output(5,1,"Top y=+r: COMPRESSION")
 Output(6,3,"σ =")
@@ -739,26 +957,28 @@ Output(8,7,round(S,4))
 Output(8,20,"MPa")
 Output(9,1,"Short: |σ| = FL/(πr³)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"WILL THE BONE BREAK?")
 Output(2,1,"Class values for bone:")
 Output(3,1,"Tension fails: 60 MPa")
-Output(4,1,"Compression fails: ⁻120")
-If S≥60
+Output(4,1,"Compression fails:⁻120MPa")
+If abs(S)≥60
 Output(6,1,"TENSION side: BREAKS")
-If S<60
+If abs(S)<60
 Output(6,1,"Tension side: holds")
-If S≥120
+If abs(S)≥120
 Output(7,1,"COMPRESSION side: BREAKS")
-If S<120
+If abs(S)<120
 Output(7,1,"Compression side: holds")
+If abs(S)≥60
 Output(8,1,"Tension cracks first, then")
+If abs(S)≥60
 Output(9,1,"butterfly fracture.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 Lbl 5M
-Menu("BONE RESULTS","1 STRESS AT x AND y",5X,"2 NEW NUMBERS",5,"3 MAIN MENU",0)
+Menu("BONE RESULTS","STRESS AT x AND y",5X,"NEW NUMBERS",5,"MAIN MENU",0)
 Lbl 5X
 ClrHome
 Disp "x = distance from left"
@@ -768,6 +988,8 @@ Disp "(⁻r to r, + = up)."
 Disp ""
 Input "x (mm) = ",X
 Input "y (mm) = ",Y
+If X<0 or X>W or abs(Y)>G
+Goto 5W
 If X≤W/2
 NX/2→P
 If X>W/2
@@ -790,14 +1012,24 @@ Output(7,1,"Positive = tension")
 If Q=0
 Output(7,1,"Zero: on the neutral axis")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
+Goto 5M
+Lbl 5W
+ClrHome
+Output(1,1,"OUT OF THE BONE")
+Output(2,1,"x must be 0 to L and")
+Output(3,1,"y must be ⁻r to r.")
+Output(10,1,"         [ENTER] back ►")
+Pause 
 Goto 5M
 Lbl 5Z
 ClrHome
 Output(1,1,"SIZE IS 0")
-Output(2,1,"Radius must not be zero.")
+Output(2,1,"Radius must be above 0.")
 Output(10,1,"         [ENTER] back ►")
-Pause
+Pause 
+If J>0
+Goto JM
 Goto 5
 Lbl 6
 ClrHome
@@ -811,7 +1043,7 @@ Output(7,1,"  + = tension (pull)")
 Output(8,1,"  ⁻ = compression (push)")
 Output(9,1,"Shear τ: slides along it.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 2/7: MATRIX")
 Output(2,1,"σij: stress on face i")
@@ -823,7 +1055,7 @@ Output(7,1,"σ₁₂ = σ₂₁ always (no spin,")
 Output(8,1,"static equilibrium).")
 Output(9,1,"Plane stress: only 1 and 2")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 3/7: CIRCLE")
 Output(2,1,"Mohr's circle: a graph of")
@@ -835,7 +1067,7 @@ Output(7,1,"Center σc: average normal")
 Output(8,1,"stress (σ₁₁+σ₂₂)/2.")
 Output(9,1,"Radius r: max shear τmax.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 4/7: PRINCIPAL")
 Output(2,1,"Principal stresses σ₁, σ₂:")
@@ -847,7 +1079,7 @@ Output(7,1,"of the stress matrix.")
 Output(8,1,"Principal plane: plane")
 Output(9,1,"with no shear.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 5/7: ANGLES")
 Output(2,1,"θp: real turn of the")
@@ -859,7 +1091,7 @@ Output(7,1,"Q: rotation matrix,")
 Output(8,1,"σ' = Q σ Qᵀ turns σ by θ.")
 Output(9,1,"Q Qᵀ = identity I.")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 6/7: STRAIN")
 Output(2,1,"Strain ε = ΔL / L₀ :")
@@ -871,7 +1103,7 @@ Output(7,1,"ε₁₂ = γ₁₂/2: tensor shear,")
 Output(8,1,"used in the strain circle")
 Output(9,1,"Young's modulus E = σ/ε")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"DEFINITIONS 7/7: BENDING")
 Output(2,1,"Neutral axis: middle line")
@@ -879,11 +1111,11 @@ Output(3,1,"of a bent bone, σ = 0.")
 Output(4,1,"M: bending moment (N mm)")
 Output(5,1,"I: 2nd moment of area,")
 Output(6,1,"I = πr^4/4 for a rod.")
-Output(7,1,"Wolff's law: bone lines")
-Output(8,1,"up with principal stress")
-Output(9,1,"Hydrostatic: ⁻p all sides")
+Output(7,1,"Wolff's law: bone remodels")
+Output(8,1,"to fit its load. It grows")
+Output(9,1,"along principal stresses.")
 Output(10,1,"        [ENTER] menu ►")
-Pause
+Pause 
 Goto 0
 Lbl 7
 ClrHome
@@ -894,10 +1126,10 @@ Output(4,1,"σc = (σ₁₁ + σ₂₂)/2")
 Output(5,1,"h = (σ₁₁ - σ₂₂)/2")
 Output(6,1,"r = √(h² + σ₁₂²)")
 Output(7,1,"σ₁ = σc+r,  σ₂ = σc-r")
-Output(8,1,"τmax = r = (σ₁ - σ₂)/2")
-Output(9,1,"2θp = tan⁻¹(σ₁₂ / h)")
+Output(8,1,"τmax=r, 2θp=tan⁻¹(σ₁₂/h)")
+Output(9,1,"If h<0: add 180° to 2θp")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"FORMULAS 2/3: TURN BY θ")
 Output(2,1,"h = (σ₁₁ - σ₂₂)/2")
@@ -907,9 +1139,9 @@ Output(5,1,"σ'₁₂=⁻h sin2θ+σ₁₂cos2θ")
 Output(6,1,"σ' = Q σ Qᵀ")
 Output(7,1,"Q = [ cosθ  sinθ]")
 Output(8,1,"    [⁻sinθ  cosθ]")
-Output(9,1,"Strain: same, ε₁₂ = γ₁₂/2")
+Output(9,1,"Class Q is 3×3 (+0 0 1)")
 Output(10,1,"         [ENTER] next ►")
-Pause
+Pause 
 ClrHome
 Output(1,1,"FORMULAS 3/3: TISSUE")
 Output(2,1,"σ = F/A,   F = m g")
@@ -920,24 +1152,25 @@ Output(6,1,"I = πr^4/4,  M = F L/4")
 Output(7,1,"Max |σxx| = F L/(π r³)")
 Output(8,1,"Bone fails: tension 60,")
 Output(9,1,"compression about ⁻120 MPa")
-Output(10,1,"        [ENTER] menu ►")
-Pause
-Goto 0
+Output(10,1,"         [ENTER] next ►")
+Pause 
+Goto 8
 Lbl 8
 ClrHome
 Output(1,1,"HOW TO USE")
-Output(2,1,"Pick a topic, type your")
-Output(3,1,"numbers, press ENTER to")
-Output(4,1,"go through each step.")
+Output(2,1,"EXAM SOLVER: arrow to a")
+Output(3,1,"given, ENTER to type it,")
+Output(4,1,"then SOLVE for all answers")
 Output(5,1,"Negative: (⁻) key, not -")
-Output(6,1,"Stuck? Press ON to stop.")
+Output(6,1,"Error? Pick Quit, not Goto")
 Output(7,1,"This program sets DEGREE")
 Output(8,1,"mode. QUIT puts your graph")
 Output(9,1,"settings back.")
 Output(10,1,"        [ENTER] menu ►")
-Pause
+Pause 
 Goto 0
 Lbl Q
+DelVar ʟMOHD
 RecallGDB 9
 TextColor(BLUE)
 ClrHome
