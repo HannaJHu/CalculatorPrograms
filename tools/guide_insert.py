@@ -31,7 +31,7 @@ PATH = {
 # id: (anchor kind, anchor key, path, givens, what to read, extra note, extra shot ids)
 C = {
     "l1": ("lesson", "Picking the Right Face Area", "block",
-           "Fx = −500 (the push, so negative), Fy = 0, Fshear = 100, face a = 20, face b = 20",
+           "In the <b>Fx</b> row type the z-force, −500 (the push, so negative). Then Fy = 0, Fshear = 100, face a = 20, face b = 20",
            "σ₁₁ = −1.25 MPa is your σ<sub>zz</sub>, and σ₁₂ = 0.25 MPa is your τ<sub>zy</sub>.",
            "The calculator calls the two directions 1 and 2. Here 1 means z and 2 means y. The next screen also shows Mohr&rsquo;s circle values, which this question does not ask for.", []),
     "l2": ("lesson", "Real-World Rotation Angle", "stress",
@@ -41,19 +41,19 @@ C = {
     "l3": ("lesson", "Spot the 3-Point Bending Trap", "bend",
            "F = 1000 (N), post span Lp = 400 (mm, NOT 500), r out = 15, r in = 10, rect width b = 0, rect thick t = 0, M if given = 0, fail σ = 60",
            "M = 100,000 N·mm, I = 31,907 mm⁴, σ = −47.0 MPa on top and +47.0 MPa on the bottom, and F to break = 1276 N = 1.28 kN.",
-           "For the osteoporotic bone, change fail σ to 30. F to break becomes 638 N = 0.64 kN.", []),
+           "For the osteoporotic bone, change fail σ to 30. F to break becomes 638 N = 0.64 kN. To change one value, press enter until the <b>BONE RESULTS</b> menu, pick <b>3:MAIN MENU</b> (not 2:NEW NUMBERS), then 1:EXAM SOLVER, 5:BENDING again. Your numbers are still there. Change only that row, then SOLVE.", []),
     "l5": ("lesson", "Why Diameter Alone Misses Rupture Risk", "lap",
            "p = 13.3 (kPa), r = 12, wall h = 2",
            "σ wall = 39.9 kPa for the healthy aorta. Then change r to 25 and h to 1 for the aneurysm: σ wall = 166 kPa.",
-           "r and h are both in mm, so they cancel and the answer stays in the unit of p.", ["l5b"]),
+           "r and h are both in mm, so they cancel and the answer stays in the unit of p. After the answer screen, press enter and you are back on the EXAM SOLVER menu. Pick 8:MORE TYPES and the same item again. Your numbers are still there, so change only the rows that differ.", ["l5b"]),
     "l6": ("lesson", "True Stress vs Engineering Stress", "true",
            "F = 1000 (mN), L₀ = 5, L now = 6.5, width₀ = 10, thick₀ = 3, width now = 9, thick now = 2.5",
            "ε eng = 0.30, ε true = 0.262, σ eng = 33.3 kPa, σ true = 44.4 kPa.",
            "The force is in mN, so the stresses come out in kPa. If a problem does not give the new width and thickness, put 0 for both and the calculator uses constant volume, A = A₀L₀/L.", []),
     "p1": ("prob", "1", "block",
-           "Fx = 200, Fy = 350, Fshear = 0, face a = 20, face b = 2 (these are already filled in the first time)",
+           "Fx = 200, Fy = 350, Fshear = 0, face a = 20, face b = 2",
            "σ₁₁ = 5 MPa (σ<sub>xx</sub>), σ₂₂ = 8.75 MPa (σ<sub>yy</sub>), then τmax = r = 1.875 MPa.",
-           "With no shear the max shear plane is at 45&deg;. The summary&rsquo;s last line says θp + 45 or θp &minus; 45.", []),
+           "The summary shows θp = 90° because the bigger stress is along y (direction 2). The τmax plane is θp − 45 = 45° (or θp + 45 = 135°).", []),
     "p2": ("prob", "2", "strain",
            "L₀ = 2.0, L = 2.4",
            "ε = 0.20. Run it two more times: 2.0 to 2.7 gives 0.35, and 0.20 to 0.15 gives −0.25.",
@@ -61,7 +61,7 @@ C = {
     "p3": ("prob", "3", "bend",
            "F = 0, post span = 0, r out = 71.04, r in = 50, b = 0, t = 0, M if given = 150000 (N·mm), fail σ = 0",
            "|σ max| = 0.706 MPa for the hollow design. For the solid one, use r out = 50.46 and r in = 0: 1.49 MPa.",
-           "First find r out on the home screen. Use mm: A = 80 cm² = 8000 mm². Solid: √(8000/π) = 50.46. Hollow: √(8000/π + 50²) = 71.04. M = 150 N·m = 150,000 N·mm.", []),
+           "M = 150 N·m = 150,000 N·mm. To change one value, press enter until the <b>BONE RESULTS</b> menu, pick <b>3:MAIN MENU</b> (not 2:NEW NUMBERS), then 1:EXAM SOLVER, 5:BENDING again. Your numbers are still there. Change only that row, then SOLVE.", []),
     "p4": ("prob", "4", "block",
            "Fx = 0, Fy = −200 (push), Fshear = 100, face a = 10, face b = 10",
            "σ₂₂ = −2 kPa, σ₁₂ = 1 kPa. Then σ₁ = +0.41 kPa and σ₂ = −2.41 kPa.",
@@ -69,7 +69,7 @@ C = {
     "p6": ("prob", "6", "check",
            "F = 100, diameter d = 5, E = 800 (MPa, since 0.80 GPa = 800 MPa), ult strain = 0.08",
            "Tendon: σ = 5.09 MPa, ε = 0.0064, SAFE. Then run it again for muscle: d = 60, E = 0.1, ult strain = 0.6 gives σ = 35.4 kPa, ε = 0.354, SAFE.",
-           "Type the diameter. The calculator halves it for you.", ["p6b"]),
+           "Type the diameter. The calculator halves it for you. After the answer screen, press enter and you are back on the EXAM SOLVER menu. Pick 8:MORE TYPES and the same item again. Your numbers are still there, so change only the rows that differ.", ["p6b"]),
     "p7": ("prob", "7", "stress",
            "σ₁₁ = −50, σ₂₂ = −50, σ₁₂ = 0 (any p works, here p = 50)",
            "r = 0, so σ₁ = σ₂ = −50 and τmax = 0. The circle is a single point.",
@@ -81,7 +81,7 @@ C = {
     "p10": ("prob", "10", "block",
             "Fx = 1000 (mN), Fy = 1500 (mN), Fshear = 0, face a = 10, face b = 2",
             "σ₁₁ = 50 kPa, σ₂₂ = 75 kPa, τmax = 12.5 kPa (at 45&deg;).",
-            "Typing the forces in mN makes the answers come out in kPa.", []),
+            "Typing the forces in mN makes the answers come out in kPa. The summary shows θp = 90° because the bigger stress is along y. The τmax plane is θp − 45 = 45°.", []),
     "p12": ("prob", "12", "true",
             "F = 500 (mN), L₀ = 5, L now = 6.8, width₀ = 20, thick₀ = 0.5, width now = 18, thick now = 0.4",
             "ε eng = 0.36, ε true = 0.307, σ eng = 50 kPa, σ true = 69.4 kPa.", "", []),
@@ -91,16 +91,19 @@ C = {
     "p14": ("prob", "14", "block",
             "Fx = 800, Fy = 0, Fshear = 200, face a = 6, face b = 4",
             "σ₁₁ = 33.3 MPa (σ<sub>xx</sub>) and σ₁₂ = 8.33 MPa (σ<sub>xy</sub>). All other entries are 0.",
-            "The calculator only does the 2D part. Write the 3&times;3 tensor yourself with zeros in the z row and column.", []),
+            "The calculator only does the 2D part. Write the 3&times;3 tensor yourself with zeros in the z row and column, and ignore the ANSWER SUMMARY screen. For the key&rsquo;s other accepted answer, use face a = 6 and face b = 80 to get σ₁₂ = 0.417 MPa.", []),
     "p15": ("prob", "15", "bend",
             "F = 300, post span = 25, r out = 0, r in = 0, rect width b = 6, rect thick t = 4, M = 0, fail σ = 250",
             "I = 32 mm⁴, c = 2 mm, σ = 117 MPa (holds). Change post span to 50: 234 MPa (still under 250, but close).",
-            "When rect width b is more than 0, the calculator uses I = b t³/12 instead of the circle formula.", []),
+            "The screw spacing L goes in the <b>post span Lp</b> row. When rect width b is more than 0, the calculator uses I = b t³/12 instead of the circle formula. The F to break line is not asked for here, so ignore it. To change one value, press enter until the <b>BONE RESULTS</b> menu, pick <b>3:MAIN MENU</b> (not 2:NEW NUMBERS), then 1:EXAM SOLVER, 5:BENDING again. Your numbers are still there. Change only that row, then SOLVE.", []),
     "p16": ("prob", "16", "e2",
             "ε₁ = 0, σ₁ = 0, ε₂ = 0.05, σ₂ = 0.12",
             "E = 2.4 MPa for muscle.",
             "Use (0, 0) as point 1 only when the line goes through the origin (no toe region), like muscle.", []),
 }
+
+
+PRE = {"p3": "Before you start MOHR, find r out on the home screen. Use mm: A = 80 cm² = 8000 mm². Hollow: √(8000/π + 50²) = 71.04. Solid: √(8000/π) = 50.46."}
 
 
 def shots(ids):
@@ -115,7 +118,7 @@ def shots(ids):
 
 def block(cid):
     _, _, path, givens, read, note, extra = C[cid]
-    steps = [START, PATH[path]]
+    steps = ([PRE[cid]] if cid in PRE else []) + [START, PATH[path]]
     if path != "strain":
         steps += [EDIT, f"Type these givens: {givens}.", SOLVE]
     else:
@@ -200,7 +203,7 @@ function show(id){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.t
 function fromHash(){const h=location.hash.slice(1);if(ids[h]){show(ids[h]);return;}if(/^lesson-\\d$/.test(h)){show("tab-lessons");const el=document.getElementById(h);if(el)setTimeout(()=>el.scrollIntoView(),0);return;}if(h==="calc-finder"){show("tab-plan");return;}show("tab-plan");}
 function sync(){back.hidden=depth<=0;}
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>{const n=names[b.dataset.tab];if(location.hash.slice(1)!==n){try{history.pushState(null,"","#"+n);depth++;}catch(e){}}sync();}));
-document.querySelectorAll(".jump-pill").forEach(a=>a.addEventListener("click",()=>{depth++;setTimeout(sync,0);}));
+document.querySelectorAll(".jump-pill").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();try{history.pushState(null,"",a.hash);depth++;}catch(e2){}fromHash();sync();}));
 back.addEventListener("click",()=>{if(depth>0){history.back();}else{show("tab-plan");}});
 window.addEventListener("popstate",()=>{if(lbPushed){lbox.hidden=true;lbPushed=false;return;}depth=Math.max(0,depth-1);fromHash();sync();window.scrollTo(0,0);});
 document.addEventListener("click",e=>{if(e.target.closest(".zoom")){try{history.pushState({lb:1},"",location.href);lbPushed=true;}catch(e2){}}});
