@@ -2,6 +2,8 @@ ClrHome
 Degree
 Normal
 Real
+Func
+DEC
 Float
 Full
 StoreGDB 9
@@ -503,6 +505,9 @@ D-R→F
 If R>0
 R►Pθ(H,C)→T
 T/2→θ
+4→L
+If K=2
+7→L
 If Z=2
 Goto R1
 Lbl S1
@@ -510,9 +515,9 @@ ClrHome
 Output(1,1,"STEP 1 OF 6: POINT X")
 Output(2,1,"Plot X = ("+Str1+"₁₁ , "+Str1+"₁₂)")
 Output(3,3,Str1+"₁₁ =")
-Output(3,9,round(A,4))
+Output(3,9,round(A,L))
 Output(4,3,Str1+"₁₂ =")
-Output(4,9,round(C,4))
+Output(4,9,round(C,L))
 Output(5,1,"X = the x-face: the face")
 Output(6,1,"whose normal points along")
 Output(7,1,"axis 1 (x).")
@@ -524,9 +529,9 @@ ClrHome
 Output(1,1,"STEP 2 OF 6: POINT Y")
 Output(2,1,"Plot Y = ("+Str1+"₂₂ , ⁻"+Str1+"₂₁)")
 Output(3,3,Str1+"₂₂ =")
-Output(3,9,round(B,4))
+Output(3,9,round(B,L))
 Output(4,2,"⁻"+Str1+"₂₁ =")
-Output(4,9,round(⁻C,4))
+Output(4,9,round(⁻C,L))
 Output(5,1,"Y = the y-face (axis 2).")
 Output(6,1,Str1+"₂₁ = "+Str1+"₁₂ (the matrix")
 Output(7,1,"is symmetric). Flip its")
@@ -538,9 +543,9 @@ ClrHome
 Output(1,1,"STEP 3 OF 6: CENTER")
 Output(2,1,Str1+"c = (1/2)("+Str1+"₁₁ + "+Str1+"₂₂)")
 Output(3,3,Str1+"₁₁ + "+Str1+"₂₂ =")
-Output(3,15,round(A+B,4))
+Output(3,15,round(A+B,L))
 Output(4,3,Str1+"c =")
-Output(4,9,round(D,4))
+Output(4,9,round(D,L))
 Output(5,1,"Center = AVERAGE of the")
 Output(6,1,"two normal values. It is")
 Output(7,1,"on the "+Str1+" axis ("+Str2+" = 0),")
@@ -552,9 +557,9 @@ Output(1,1,"STEP 4 OF 6: RADIUS")
 Output(2,1,"r = √(h² + "+Str1+"₁₂²)")
 Output(3,1,"h = (1/2)("+Str1+"₁₁ - "+Str1+"₂₂)")
 Output(4,3,"h =")
-Output(4,9,round(H,4))
+Output(4,9,round(H,L))
 Output(5,3,"r =")
-Output(5,9,round(R,4))
+Output(5,9,round(R,L))
 Output(6,1,"r = distance from center")
 Output(7,1,"to X (and to Y).")
 Output(8,1,"CAREFUL: h uses MINUS")
@@ -565,9 +570,9 @@ ClrHome
 Output(1,1,"STEP 5 OF 6: DRAW CIRCLE")
 Output(2,1,"Center = ("+Str1+"c , 0)")
 Output(3,3,Str1+"c =")
-Output(3,9,round(D,4))
+Output(3,9,round(D,L))
 Output(4,3,"r  =")
-Output(4,9,round(R,4))
+Output(4,9,round(R,L))
 Output(5,1,"The circle goes through")
 Output(6,1,"X and Y. Every point on")
 Output(7,1,"it = one plane's values.")
@@ -582,22 +587,22 @@ Lbl S6
 ClrHome
 Output(1,1,"STEP 6 OF 6: ANSWERS")
 Output(2,1,Str1+"₁ = "+Str1+"c + r =")
-Output(2,15,round(E,4))
+Output(2,15,round(E,L))
 Output(3,1,Str1+"₂ = "+Str1+"c - r =")
-Output(3,15,round(F,4))
+Output(3,15,round(F,L))
 If K=1
 Then
 Output(4,1,"τmax = r =")
-Output(4,15,round(R,4))
+Output(4,15,round(R,L))
 Output(5,1,"σ₁ = biggest normal stress")
 Output(6,1,"σ₂ = smallest normal")
 Output(7,1,"τmax = biggest shear, at")
 Output(8,1,"top/bottom of the circle")
 Else
 Output(4,1,"ε₁₂max = r =")
-Output(4,15,round(R,4))
+Output(4,15,round(R,L))
 Output(5,1,"γmax = 2r =")
-Output(5,15,round(2R,4))
+Output(5,15,round(2R,L))
 Output(6,1,"ε₁ = biggest stretch")
 Output(7,1,"ε₂ = smallest stretch")
 Output(8,1,"γmax = biggest shear")
@@ -641,25 +646,25 @@ Lbl R1
 ClrHome
 Output(1,1,"ANSWER SUMMARY")
 Output(2,1,Str1+"c   =")
-Output(2,8,round(D,4))
+Output(2,8,round(D,L))
 Output(2,21,"center")
 Output(3,1,"r    =")
-Output(3,8,round(R,4))
+Output(3,8,round(R,L))
 Output(3,21,"radius")
 Output(4,1,Str1+"₁   =")
-Output(4,8,round(E,4))
+Output(4,8,round(E,L))
 Output(4,21,"max")
 Output(5,1,Str1+"₂   =")
-Output(5,8,round(F,4))
+Output(5,8,round(F,L))
 Output(5,21,"min")
 If K=1
 Then
 Output(6,1,"τmax =")
-Output(6,8,round(R,4))
+Output(6,8,round(R,L))
 Output(6,21,"shear")
 Else
 Output(6,1,"γmax =")
-Output(6,8,round(2R,4))
+Output(6,8,round(2R,L))
 Output(6,21,"= 2r")
 End
 Output(7,1,"2θp  =")
@@ -682,7 +687,7 @@ ClrHome
 Disp "MATRIX VIEW"
 Disp "Your matrix (row 1 = x,"
 Disp "row 2 = y):"
-Disp round([J],4)
+Disp round([J],L)
 Output(7,1,"Diagonal = normal values")
 Output(8,1,"Off-diagonal = shear")
 Output(9,1,"("+Str1+"₁₂ = "+Str1+"₂₁: symmetric)")
@@ -697,7 +702,7 @@ Disp "TURN BY θp: "+Str1+"' = Q"+Str1+"Qᵀ"
 Disp "Q = [ cosθ  sinθ]"
 Disp "    [⁻sinθ  cosθ]"
 Disp "Result "+Str1+"' ="
-Disp round([I],4)
+Disp round([I],L)
 Output(4,14,"θp=")
 Output(4,17,round(θ,3))
 Output(8,1,"Diagonal = "+Str1+"₁ and "+Str1+"₂")
@@ -717,6 +722,10 @@ If S=0
 max({abs(D)/50,.05})→S
 (X+Y)/2→M
 max({S,abs(M)/1ᴇ7})→S
+⁻1ᴇ50→Xmin
+1ᴇ50→Xmax
+⁻1ᴇ50→Ymin
+1ᴇ50→Ymax
 M-132S→Xmin
 M+132S→Xmax
 ⁻82S→Ymin
@@ -748,14 +757,14 @@ Pt-On(V,⁻U,2,BROWN)
 Line(P,U,V,⁻U,1,BROWN)
 End
 TextColor(BLACK)
-Text(0,1,Str1+"c=",round(D,3),"  r=",round(R,3))
+Text(0,1,Str1+"c=",round(D,L-1),"  r=",round(R,L-1))
 TextColor(GREEN)
-Text(14,1,Str1+"₁=",round(E,3),"  "+Str1+"₂=",round(F,3))
+Text(14,1,Str1+"₁=",round(E,L-1),"  "+Str1+"₂=",round(F,L-1))
 TextColor(RED)
 If K=1 or K=3
-Text(138,1,"τmax=",round(R,3),"   2θp=",round(T,2),"°")
+Text(138,1,"τmax=",round(R,L-1),"   2θp=",round(T,2),"°")
 If K=2
-Text(138,1,"γmax=",round(2R,3),"   2θp=",round(T,2),"°")
+Text(138,1,"γmax=",round(2R,L-1),"   2θp=",round(T,2),"°")
 int(max({0,min({124,(82S-C)/S-14})}))→I
 int(max({0,min({232,(A-M)/S+132+3})}))→O
 TextColor(MAGENTA)
@@ -806,6 +815,7 @@ Input "σ₁₂ = ",C
 Lbl 3T
 Input "θ (degrees) = ",W
 Lbl 3V
+4→L
 (A+B)/2→D
 (A-B)/2→H
 sqrt(H²+C²)→R

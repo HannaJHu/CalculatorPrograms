@@ -570,7 +570,7 @@ class Calc:
         if line.startswith("Repeat "):
             self.blocks.append(("Repeat", line[7:], pc))
             return nxt
-        if line.startswith("DelVar ") or line in ("Normal", "Float", "Full", "Real"):
+        if line.startswith("DelVar ") or line in ("Normal", "Float", "Full", "Real", "Func", "DEC"):
             return nxt
         if line in ("ClrHome",):
             self.home = [[" "] * 26 for _ in range(10)]; self.cursor = 0; self.screen = "home"

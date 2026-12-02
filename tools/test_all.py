@@ -57,7 +57,7 @@ CASES = [
      dict(vars=rot(1, 2, 3, -20))),
     ("Tissue: stress from mass, rectangle, pull, to Mohr",
      START + ["5", "1", E, "2", "250", "1", "15", "1", "1"] + [E, "1"] + [E] * 9 + ["6", "9"],
-     dict(vars={"L": 250 / 1000 * 9.81 / 15})),
+     dict(vars={"A": 250 / 1000 * 9.81 / 15})),
     ("Tissue: stress from force, circle, push",
      START + ["5", "1", E, "1", "100", "2", "5", "2", E, "3", "9"], dict(vars={"L": -100 / (math.pi * 25)})),
     ("Tissue: area zero guard", START + ["5", "1", E, "1", "100", "1", "5", "0", E, "5", "9"], dict()),
