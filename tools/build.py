@@ -15,6 +15,7 @@ from tivars.types import TIProgram
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "MOHR.txt"
 OUT = ROOT / "MOHR.8xp"
+NAME = "MOHR"
 
 # string glyph -> (stand-in glyph, stand-in token bytes, real token bytes)
 STANDINS = {
@@ -89,7 +90,7 @@ def build():
         elif not in_str and len(t) == 2 and t[0] == 0xBB and 0xB0 <= t[1] <= 0xCA:
             raise SystemExit(f"line {line_no}: lowercase letter outside a string: {lines[line_no - 1]}")
     fixed = b"".join(toks)
-    prog = TIProgram(name="MOHR")
+    prog = TIProgram(name=NAME)
     prog.data = fixed
     prog.save(str(OUT), model=TI_84PCE)
     back = TIProgram.open(str(OUT))
@@ -97,6 +98,10 @@ def build():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and not sys.argv[1].startswith("--"):
+        SRC = ROOT / "src" / f"{sys.argv[1]}.txt"
+        OUT = ROOT / f"{sys.argv[1]}.8xp"
+        NAME = sys.argv[1]
     prog, size = build()
     print(f"built {OUT} ({size} bytes of tokens)")
     if "--dump" in sys.argv:

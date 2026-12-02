@@ -41,7 +41,7 @@ TextColor(MAGENTA)
 Text(42,170,"X")
 Text(112,86,"Y")
 TextColor(DARKGRAY)
-Text(132,40,"BME tissue mechanics helper")
+Text(132,40,"BME tissue mechanics  v3")
 Text(148,70,"press ENTER to start")
 TextColor(BLACK)
 Pause 
@@ -732,11 +732,14 @@ M+132S→Xmax
 82S→Ymax
 FnOff 
 PlotsOff 
-AxesOn 
+AxesOff
 GridOff
 LabelOff
 CoordOff
 ClrDraw
+Line(M-130S,0,M+130S,0,1,DARKGRAY)
+If M-130S<0 and M+130S>0
+Line(0,⁻80S,0,80S,1,DARKGRAY)
 If R>0
 Circle(D,0,R,BLUE)
 If R>0
@@ -757,40 +760,46 @@ Pt-On(V,⁻U,2,BROWN)
 Line(P,U,V,⁻U,1,BROWN)
 End
 TextColor(BLACK)
-Text(0,1,Str1+"c=",round(D,L-1),"  r=",round(R,L-1))
+Text(2,2,Str1+"c=")
+Text(2,30,round(D,L-1))
+Text(2,120,"r=")
+Text(2,140,round(R,L-1))
 TextColor(GREEN)
-Text(14,1,Str1+"₁=",round(E,L-1),"  "+Str1+"₂=",round(F,L-1))
+Text(16,2,Str1+"₁=")
+Text(16,30,round(E,L-1))
+Text(16,120,Str1+"₂=")
+Text(16,150,round(F,L-1))
 TextColor(RED)
-If K=1 or K=3
-Text(138,1,"τmax=",round(R,L-1),"   2θp=",round(T,2),"°")
+If K≠2
+Text(134,2,"τmax=")
+If K≠2
+Text(134,50,round(R,L-1))
 If K=2
-Text(138,1,"γmax=",round(2R,L-1),"   2θp=",round(T,2),"°")
-int(max({0,min({124,(82S-C)/S-14})}))→I
-int(max({0,min({232,(A-M)/S+132+3})}))→O
+Text(134,2,"γmax=")
+If K=2
+Text(134,50,round(2R,L-1))
+Text(134,140,"2θp=")
+Text(134,175,round(T,2))
+int(max({32,min({118,(80S-C)/S-12})}))→I
+int(max({2,min({210,(A-M)/S+135})}))→O
 TextColor(MAGENTA)
 Text(I,O,"X")
-int(max({0,min({124,(82S+C)/S+2})}))→I
-int(max({0,min({232,(B-M)/S+132+3})}))→O
+int(max({32,min({118,(80S+C)/S+2})}))→I
+int(max({2,min({210,(B-M)/S+135})}))→O
 TextColor(NAVY)
 Text(I,O,"Y")
 If K=3
 Then
-int(max({0,min({124,(82S-U)/S-14})}))→I
-int(max({0,min({232,(P-M)/S+132+3})}))→O
+int(max({32,min({118,(80S-U)/S-12})}))→I
+int(max({2,min({210,(P-M)/S+135})}))→O
 TextColor(BROWN)
 Text(I,O,"X'")
 End
-int(max({0,min({124,(82S)/S+3})}))→I
-int(max({0,min({232,(E-M)/S+132+3})}))→O
 TextColor(GREEN)
-Text(I,O,Str1+"₁")
-int(max({0,min({232,(F-M)/S+132-16})}))→O
-Text(I,O,Str1+"₂")
-int((0-M)/S+132)→O
-TextColor(DARKGRAY)
-If O≥0 and O≤228
-Text(26,O+4,Str2)
-Text(84,244,Str1)
+int(max({2,min({210,(E-M)/S+135})}))→O
+Text(84,O,Str1+"₁")
+int(max({2,min({210,(F-M)/S+114})}))→O
+Text(84,O,Str1+"₂")
 TextColor(BLACK)
 DispGraph
 Pause 

@@ -1,0 +1,158 @@
+ClrHome
+Degree
+Normal
+Real
+Func
+DEC
+Float
+Full
+StoreGDB 8
+80→A
+20→B
+15→C
+1→K
+4→L
+"σ"→Str1
+"τ"→Str2
+(A+B)/2→D
+(A-B)/2→H
+sqrt(H²+C²)→R
+D+R→E
+D-R→F
+R►Pθ(H,C)→T
+Disp "MOHR DRAW TEST"
+Disp "If an error shows, pick","Quit and read the LAST","number on the screen."
+Pause 
+F→X
+E→Y
+If F>0 and F≤2(E-F)
+0→X
+If E<0 and ⁻E≤2(E-F)
+0→Y
+max({(Y-X)/190,2R/90})→S
+If S=0
+max({abs(D)/50,.05})→S
+(X+Y)/2→M
+max({S,abs(M)/1ᴇ7})→S
+⁻1ᴇ50→Xmin
+1ᴇ50→Xmax
+⁻1ᴇ50→Ymin
+1ᴇ50→Ymax
+M-132S→Xmin
+M+132S→Xmax
+⁻82S→Ymin
+82S→Ymax
+Disp 1
+FnOff 
+Disp 2
+PlotsOff 
+Disp 3
+AxesOff
+Disp 4
+GridOff
+Disp 5
+LabelOff
+Disp 6
+CoordOff
+Disp 7
+ClrDraw
+Disp 8
+Line(M-130S,0,M+130S,0,1,DARKGRAY)
+If M-130S<0 and M+130S>0
+Line(0,⁻80S,0,80S,1,DARKGRAY)
+If R>0
+Circle(D,0,R,BLUE)
+If R>0
+Line(A,C,B,⁻C,1,LTGRAY)
+If R>0
+Line(D,0,A,C,1,ORANGE)
+Disp 9
+Pt-On(D,0,3,ORANGE)
+Disp 10
+Pt-On(E,0,2,GREEN)
+Disp 11
+Pt-On(F,0,2,GREEN)
+If R>0
+Pt-On(D,R,3,RED)
+Disp 12
+Pt-On(A,C,2,MAGENTA)
+Disp 13
+Pt-On(B,⁻C,2,NAVY)
+If K=3
+Then
+Pt-On(P,U,2,BROWN)
+Disp 14
+Pt-On(V,⁻U,2,BROWN)
+Disp 15
+Line(P,U,V,⁻U,1,BROWN)
+End
+Disp 16
+TextColor(BLACK)
+Disp 17
+Text(2,2,Str1+"c=")
+Disp 18
+Text(2,30,round(D,L-1))
+Disp 19
+Text(2,120,"r=")
+Disp 20
+Text(2,140,round(R,L-1))
+Disp 21
+TextColor(GREEN)
+Disp 22
+Text(16,2,Str1+"₁=")
+Disp 23
+Text(16,30,round(E,L-1))
+Disp 24
+Text(16,120,Str1+"₂=")
+Disp 25
+Text(16,150,round(F,L-1))
+Disp 26
+TextColor(RED)
+If K≠2
+Text(134,2,"τmax=")
+If K≠2
+Text(134,50,round(R,L-1))
+If K=2
+Text(134,2,"γmax=")
+If K=2
+Text(134,50,round(2R,L-1))
+Disp 27
+Text(134,140,"2θp=")
+Disp 28
+Text(134,175,round(T,2))
+int(max({32,min({118,(80S-C)/S-12})}))→I
+int(max({2,min({210,(A-M)/S+135})}))→O
+Disp 29
+TextColor(MAGENTA)
+Disp 30
+Text(I,O,"X")
+int(max({32,min({118,(80S+C)/S+2})}))→I
+int(max({2,min({210,(B-M)/S+135})}))→O
+Disp 31
+TextColor(NAVY)
+Disp 32
+Text(I,O,"Y")
+If K=3
+Then
+int(max({32,min({118,(80S-U)/S-12})}))→I
+int(max({2,min({210,(P-M)/S+135})}))→O
+Disp 33
+TextColor(BROWN)
+Disp 34
+Text(I,O,"X'")
+End
+Disp 35
+TextColor(GREEN)
+int(max({2,min({210,(E-M)/S+135})}))→O
+Disp 36
+Text(84,O,Str1+"₁")
+int(max({2,min({210,(F-M)/S+114})}))→O
+Disp 37
+Text(84,O,Str1+"₂")
+TextColor(BLACK)
+DispGraph
+Pause 
+RecallGDB 8
+ClrHome
+Disp "ALL DRAW STEPS OK"
+Disp "Tell Claude: no error"
