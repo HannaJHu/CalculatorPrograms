@@ -20,139 +20,239 @@ sqrt(H²+C²)→R
 D+R→E
 D-R→F
 R►Pθ(H,C)→T
-Disp "MOHR DRAW TEST"
+Disp "MOHR DRAW TEST 2"
 Disp "If an error shows, pick","Quit and read the LAST","number on the screen."
 Pause 
+Disp 1
 F→X
+Disp 2
 E→Y
+Disp 3
 If F>0 and F≤2(E-F)
 0→X
+Disp 4
 If E<0 and ⁻E≤2(E-F)
 0→Y
+Disp 5
 max({(Y-X)/190,2R/90})→S
+Disp 6
 If S=0
 max({abs(D)/50,.05})→S
-(X+Y)/2→M
-max({S,abs(M)/1ᴇ7})→S
-⁻1ᴇ50→Xmin
-1ᴇ50→Xmax
-⁻1ᴇ50→Ymin
-1ᴇ50→Ymax
-M-132S→Xmin
-M+132S→Xmax
-⁻82S→Ymin
-82S→Ymax
-Disp 1
-FnOff 
-Disp 2
-PlotsOff 
-Disp 3
-AxesOff
-Disp 4
-GridOff
-Disp 5
-LabelOff
-Disp 6
-CoordOff
 Disp 7
-ClrDraw
+(X+Y)/2→M
 Disp 8
+max({S,abs(M)/1ᴇ7})→S
+Disp 9
+⁻1ᴇ50→Xmin
+Disp 10
+1ᴇ50→Xmax
+Disp 11
+⁻1ᴇ50→Ymin
+Disp 12
+1ᴇ50→Ymax
+Disp 13
+M-132S→Xmin
+Disp 14
+M+132S→Xmax
+Disp 15
+⁻82S→Ymin
+Disp 16
+82S→Ymax
+Disp 17
+FnOff 
+Disp 18
+PlotsOff 
+Disp 19
+AxesOff
+Disp 20
+GridOff
+Disp 21
+LabelOff
+Disp 22
+CoordOff
+Disp 23
+ClrDraw
+Disp 24
 Line(M-130S,0,M+130S,0,1,DARKGRAY)
+Disp 25
 If M-130S<0 and M+130S>0
 Line(0,⁻80S,0,80S,1,DARKGRAY)
+Disp 26
 If R>0
 Circle(D,0,R,BLUE)
+Disp 27
 If R>0
 Line(A,C,B,⁻C,1,LTGRAY)
+Disp 28
 If R>0
 Line(D,0,A,C,1,ORANGE)
-Disp 9
+Disp 29
 Pt-On(D,0,3,ORANGE)
-Disp 10
+Disp 30
 Pt-On(E,0,2,GREEN)
-Disp 11
+Disp 31
 Pt-On(F,0,2,GREEN)
+Disp 32
 If R>0
 Pt-On(D,R,3,RED)
-Disp 12
+Disp 33
 Pt-On(A,C,2,MAGENTA)
-Disp 13
+Disp 34
 Pt-On(B,⁻C,2,NAVY)
+Disp 35
 If K=3
 Then
 Pt-On(P,U,2,BROWN)
-Disp 14
+Disp 36
 Pt-On(V,⁻U,2,BROWN)
-Disp 15
+Disp 37
 Line(P,U,V,⁻U,1,BROWN)
+Disp 38
 End
-Disp 16
+Disp 39
 TextColor(BLACK)
-Disp 17
+Disp 40
 Text(2,2,Str1+"c=")
-Disp 18
+Disp 41
 Text(2,30,round(D,L-1))
-Disp 19
+Disp 42
 Text(2,120,"r=")
-Disp 20
+Disp 43
 Text(2,140,round(R,L-1))
-Disp 21
+Disp 44
 TextColor(GREEN)
-Disp 22
+Disp 45
 Text(16,2,Str1+"₁=")
-Disp 23
+Disp 46
 Text(16,30,round(E,L-1))
-Disp 24
+Disp 47
 Text(16,120,Str1+"₂=")
-Disp 25
+Disp 48
 Text(16,150,round(F,L-1))
-Disp 26
+Disp 49
 TextColor(RED)
+Disp 50
 If K≠2
 Text(134,2,"τmax=")
+Disp 51
 If K≠2
 Text(134,50,round(R,L-1))
+Disp 52
 If K=2
 Text(134,2,"γmax=")
+Disp 53
 If K=2
 Text(134,50,round(2R,L-1))
-Disp 27
-Text(134,140,"2θp=")
-Disp 28
-Text(134,175,round(T,2))
-int(max({32,min({118,(80S-C)/S-12})}))→I
-int(max({2,min({210,(A-M)/S+135})}))→O
-Disp 29
+Disp 54
+Text(134,120,"2θp=")
+Disp 55
+Text(134,150,round(T,2))
+Disp 56
+(80S-C)/S-12→I
+Disp 57
+If I<32
+32→I
+Disp 58
+If I>118
+118→I
+Disp 59
+iPart(I)→I
+Disp 60
+(A-M)/S+135→O
+Disp 61
+If O<2
+2→O
+Disp 62
+If O>210
+210→O
+Disp 63
+iPart(O)→O
+Disp 64
 TextColor(MAGENTA)
-Disp 30
+Disp 65
 Text(I,O,"X")
-int(max({32,min({118,(80S+C)/S+2})}))→I
-int(max({2,min({210,(B-M)/S+135})}))→O
-Disp 31
+Disp 66
+(80S+C)/S+2→I
+Disp 67
+If I<32
+32→I
+Disp 68
+If I>118
+118→I
+Disp 69
+iPart(I)→I
+Disp 70
+(B-M)/S+135→O
+Disp 71
+If O<2
+2→O
+Disp 72
+If O>210
+210→O
+Disp 73
+iPart(O)→O
+Disp 74
 TextColor(NAVY)
-Disp 32
+Disp 75
 Text(I,O,"Y")
+Disp 76
 If K=3
 Then
-int(max({32,min({118,(80S-U)/S-12})}))→I
-int(max({2,min({210,(P-M)/S+135})}))→O
-Disp 33
+(80S-U)/S-12→I
+Disp 77
+If I<32
+32→I
+Disp 78
+If I>118
+118→I
+Disp 79
+iPart(I)→I
+Disp 80
+(P-M)/S+135→O
+Disp 81
+If O<2
+2→O
+Disp 82
+If O>210
+210→O
+Disp 83
+iPart(O)→O
+Disp 84
 TextColor(BROWN)
-Disp 34
+Disp 85
 Text(I,O,"X'")
+Disp 86
 End
-Disp 35
+Disp 87
 TextColor(GREEN)
-int(max({2,min({210,(E-M)/S+135})}))→O
-Disp 36
+Disp 88
+(E-M)/S+135→O
+Disp 89
+If O<2
+2→O
+Disp 90
+If O>210
+210→O
+Disp 91
+iPart(O)→O
+Disp 92
 Text(84,O,Str1+"₁")
-int(max({2,min({210,(F-M)/S+114})}))→O
-Disp 37
+Disp 93
+(F-M)/S+114→O
+Disp 94
+If O<2
+2→O
+Disp 95
+If O>210
+210→O
+Disp 96
+iPart(O)→O
+Disp 97
 Text(84,O,Str1+"₂")
+Disp 999
 TextColor(BLACK)
 DispGraph
 Pause 
 RecallGDB 8
 ClrHome
 Disp "ALL DRAW STEPS OK"
-Disp "Tell Claude: no error"

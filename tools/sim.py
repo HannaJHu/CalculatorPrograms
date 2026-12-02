@@ -377,6 +377,7 @@ class Calc:
         if f == "R►Pr(": return math.hypot(*a)
         if f == "not(": return float(not a[0])
         if f == "int(": return float(math.floor(a[0]))
+        if f == "iPart(": return float(math.trunc(a[0]))
         raise TIError(f"unsupported {f}")
 
     def matop(self, op, a, b):

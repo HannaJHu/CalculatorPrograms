@@ -41,7 +41,7 @@ TextColor(MAGENTA)
 Text(42,170,"X")
 Text(112,86,"Y")
 TextColor(DARKGRAY)
-Text(132,40,"BME tissue mechanics  v3")
+Text(132,40,"BME tissue mechanics  v4")
 Text(148,70,"press ENTER to start")
 TextColor(BLACK)
 Pause 
@@ -778,27 +778,67 @@ If K=2
 Text(134,2,"γmax=")
 If K=2
 Text(134,50,round(2R,L-1))
-Text(134,140,"2θp=")
-Text(134,175,round(T,2))
-int(max({32,min({118,(80S-C)/S-12})}))→I
-int(max({2,min({210,(A-M)/S+135})}))→O
+Text(134,120,"2θp=")
+Text(134,150,round(T,2))
+(80S-C)/S-12→I
+If I<32
+32→I
+If I>118
+118→I
+iPart(I)→I
+(A-M)/S+135→O
+If O<2
+2→O
+If O>210
+210→O
+iPart(O)→O
 TextColor(MAGENTA)
 Text(I,O,"X")
-int(max({32,min({118,(80S+C)/S+2})}))→I
-int(max({2,min({210,(B-M)/S+135})}))→O
+(80S+C)/S+2→I
+If I<32
+32→I
+If I>118
+118→I
+iPart(I)→I
+(B-M)/S+135→O
+If O<2
+2→O
+If O>210
+210→O
+iPart(O)→O
 TextColor(NAVY)
 Text(I,O,"Y")
 If K=3
 Then
-int(max({32,min({118,(80S-U)/S-12})}))→I
-int(max({2,min({210,(P-M)/S+135})}))→O
+(80S-U)/S-12→I
+If I<32
+32→I
+If I>118
+118→I
+iPart(I)→I
+(P-M)/S+135→O
+If O<2
+2→O
+If O>210
+210→O
+iPart(O)→O
 TextColor(BROWN)
 Text(I,O,"X'")
 End
 TextColor(GREEN)
-int(max({2,min({210,(E-M)/S+135})}))→O
+(E-M)/S+135→O
+If O<2
+2→O
+If O>210
+210→O
+iPart(O)→O
 Text(84,O,Str1+"₁")
-int(max({2,min({210,(F-M)/S+114})}))→O
+(F-M)/S+114→O
+If O<2
+2→O
+If O>210
+210→O
+iPart(O)→O
 Text(84,O,Str1+"₂")
 TextColor(BLACK)
 DispGraph
