@@ -1,6 +1,7 @@
 ClrHome
 Degree
 Normal
+Real
 Float
 Full
 StoreGDB 9
@@ -47,7 +48,9 @@ Lbl 0
 0→J
 Menu("MOHR'S CIRCLE GUIDE","EXAM SOLVER",JM,"STRESS STEPS",1,"STRAIN STEPS",2,"TURN BY ANGLE θ",3,"TISSUE TESTS",4,"BONE BENDING",5,"DEFINITIONS",6,"FORMULAS + HELP",7,"QUIT",Q)
 Lbl JM
-Menu("EXAM SOLVER","STRESS ELEMENT",J1,"FORCES ON A PLATE",J2,"STRAIN ELEMENT",J3,"TURN BY ANGLE θ",J4,"TISSUE PULL TEST",J5,"BONE BENDING",J6,"MAIN MENU",0)
+Menu("EXAM SOLVER","STRESS ELEMENT",J1,"FORCES ON A BLOCK",J2,"STRAIN ELEMENT",J3,"TURN BY ANGLE θ",J4,"BENDING (BONE/BEAM)",J6,"TISSUE PULL TEST",J5,"TRUE VS ENGINEERING",J7,"MORE TYPES",JN,"MAIN MENU",0)
+Lbl JN
+Menu("MORE PROBLEM TYPES","E FROM 2 POINTS (TOE)",J8,"σ AND ε CHECK (TENDON)",J9,"LAPLACE (ANEURYSM)",JA,"BACK",JM)
 Lbl J1
 1→J
 0→P
@@ -60,8 +63,8 @@ Lbl J2
 2→J
 8→P
 5→N
-"FORCES ON A PLATE"→Str4
-"Fx (N)        Fy (N)        Fshear (N)    side L (mm)   thick h (mm)  "→Str3
+"FORCES ON A BLOCK"→Str4
+"Fx (N or mN)  Fy (N or mN)  Fshear        face a (mm)   face b (mm)   "→Str3
 {200,350,0,20,2}→ʟMOHD
 Goto F0
 Lbl J3
@@ -91,13 +94,45 @@ Goto F0
 Lbl J6
 6→J
 40→P
+8→N
+"BENDING: r = d/2 !"→Str4
+"F (N)         post span Lp  r out (mm)    r in (0=solid)rect width b  rect thick t  M if given    fail σ (MPa)  "→Str3
+{1000,400,15,10,0,0,0,60}→ʟMOHD
+Goto F0
+Lbl J7
+7→J
+56→P
+7→N
+"TRUE VS ENGINEERING"→Str4
+"F (N or mN)   L₀ (mm)       L now (mm)    width₀ (mm)   thick₀ (mm)   width now     thick now     "→Str3
+{500,5,6.8,20,.5,18,.4}→ʟMOHD
+Goto F0
+Lbl J8
+8→J
+64→P
 4→N
-"BONE BENDING GIVENS"→Str4
-"F (N)         span L (mm)   radius r (mm) or diam d (mm)"→Str3
-{100000,300,35,0}→ʟMOHD
+"E FROM 2 POINTS"→Str4
+"ε₁            σ₁            ε₂            σ₂            "→Str3
+{.24,45,.32,73}→ʟMOHD
+Goto F0
+Lbl J9
+9→J
+72→P
+4→N
+"σ AND ε CHECK"→Str4
+"F (N)         diameter d mm E (MPa)       ult strain    "→Str3
+{100,5,800,.08}→ʟMOHD
+Goto F0
+Lbl JA
+10→J
+80→P
+3→N
+"LAPLACE: r = d/2 !"→Str4
+"p (kPa)       r (mm)        wall h (mm)   "→Str3
+{13.3,12,2}→ʟMOHD
 Goto F0
 Lbl F0
-48→dim(ʟMOHR)
+88→dim(ʟMOHR)
 0→X
 For(Y,1,N)
 X+abs(ʟMOHR(P+Y))→X
@@ -167,7 +202,15 @@ If J=4
 Goto K4
 If J=5
 Goto K5
+If J=6
 Goto K6
+If J=7
+Goto K7
+If J=8
+Goto K8
+If J=9
+Goto K9
+Goto KA
 Lbl K1
 ʟMOHR(1)→A
 ʟMOHR(2)→B
@@ -185,8 +228,8 @@ Goto 4Z
 ʟMOHR(10)/G→B
 ʟMOHR(11)/G→C
 ClrHome
-Output(1,1,"PLATE STRESSES (MPa)")
-Output(2,1,"A = L h =")
+Output(1,1,"BLOCK STRESSES")
+Output(2,1,"A = a b =")
 Output(2,11,round(G,4))
 Output(2,23,"mm²")
 Output(3,1,"σ₁₁ = Fx/A =")
@@ -196,7 +239,7 @@ Output(4,14,round(B,5))
 Output(5,1,"σ₁₂ = Fshear/A =")
 Output(5,18,round(C,5))
 Output(6,1,"(x = 1, y = 2)")
-Output(7,1,"N/mm² = MPa")
+Output(7,1,"N gives MPa, mN gives kPa")
 Output(8,1,"Next: all Mohr's circle")
 Output(9,1,"answers from these.")
 Output(10,1,"         [ENTER] next ►")
@@ -236,10 +279,151 @@ Goto 4V
 Lbl K6
 ʟMOHR(41)→N
 ʟMOHR(42)→W
-ʟMOHR(43)→G
-If G=0
-ʟMOHR(44)/2→G
-Goto 5S
+ʟMOHR(43)→R
+ʟMOHR(44)→Q
+ʟMOHR(45)→B
+ʟMOHR(46)→T
+ʟMOHR(47)→M
+ʟMOHR(48)→U
+0→V
+If M=0
+NW/4→M
+If N=0 and W>0
+4M/W→N
+If B>0
+Then
+abs(BT³/12)→I
+abs(T/2)→G
+Else
+pi/4*(R^4-Q^4)→I
+abs(R)→G
+End
+Goto 5T
+Lbl K7
+ʟMOHR(57)→N
+ʟMOHR(58)→P
+ʟMOHR(59)→Q
+abs(ʟMOHR(60)*ʟMOHR(61))→A
+abs(ʟMOHR(62)*ʟMOHR(63))→B
+If P≤0 or Q≤0 or A=0
+Goto KZ
+(Q-P)/P→E
+ln(Q/P)→F
+If B=0
+AP/Q→B
+N/A→C
+N/B→D
+ClrHome
+Output(1,1,"TRUE VS ENGINEERING")
+Output(2,1,"ε eng=ΔL/L₀ =")
+Output(2,15,round(E,5))
+Output(3,1,"ε true=ln(L/L₀)=")
+Output(3,17,round(F,5))
+Output(4,1,"A₀ = w₀ t₀ =")
+Output(4,14,round(A,5))
+Output(5,1,"σ eng = F/A₀ =")
+Output(5,16,round(C,5))
+Output(6,1,"A now = w t =")
+Output(6,15,round(B,5))
+Output(7,1,"σ true = F/A =")
+Output(7,16,round(D,5))
+Output(8,1,"N gives MPa, mN gives kPa")
+Output(9,1,"w,t now = 0: A = A₀L₀/L")
+Output(10,1,"         [ENTER] menu ►")
+Pause 
+Goto JM
+Lbl K8
+ʟMOHR(65)→A
+ʟMOHR(66)→B
+ʟMOHR(67)→C
+ʟMOHR(68)→D
+If C=A or D=B
+Goto KZ
+(D-B)/(C-A)→E
+A-B/E→F
+ClrHome
+Output(1,1,"YOUNG'S MODULUS E")
+Output(2,1,"E = (σ₂-σ₁)/(ε₂-ε₁)")
+Output(3,3,"E =")
+Output(3,7,round(E,5))
+Output(4,1,"(same unit as your σ)")
+Output(5,1,"Toe ends at ε₀ = ε₁-σ₁/E")
+Output(6,3,"ε₀ =")
+Output(6,8,round(F,5))
+Output(7,1,"Line: σ = E(ε - ε₀)")
+Output(8,1,"One point only? Put 0, 0")
+Output(9,1,"as point 1 (no toe).")
+Output(10,1,"         [ENTER] menu ►")
+Pause 
+Goto JM
+Lbl K9
+ʟMOHR(73)→N
+abs(ʟMOHR(74))/2→R
+ʟMOHR(75)→E
+ʟMOHR(76)→U
+If R=0 or E=0
+Goto KZ
+N/(piR²)→S
+S/E→X
+ClrHome
+Output(1,1,"σ AND ε CHECK")
+Output(2,1,"r = d/2 =")
+Output(2,11,round(R,5))
+Output(2,23,"mm")
+Output(3,1,"A = πr² =")
+Output(3,11,round(piR²,4))
+Output(3,23,"mm²")
+Output(4,1,"σ = F/A =")
+Output(4,11,round(S,5))
+Output(4,23,"MPa")
+Output(5,4,"=")
+Output(5,11,round(1000S,4))
+Output(5,23,"kPa")
+Output(6,1,"ε = σ/E =")
+Output(6,11,round(X,5))
+Output(7,1,"ε in %  =")
+Output(7,11,round(100X,4))
+If X<U
+Output(8,1,"ε < ult strain: SAFE")
+If X≥U
+Output(8,1,"ε ≥ ult strain: FAILS")
+Output(9,1,"(F in N, d in mm, E MPa)")
+Output(10,1,"         [ENTER] menu ►")
+Pause 
+Goto JM
+Lbl KA
+ʟMOHR(81)→N
+ʟMOHR(82)→R
+ʟMOHR(83)→H
+If H=0
+Goto KZ
+NR/(2H)→S
+ClrHome
+Output(1,1,"LAPLACE (ANEURYSM)")
+Output(2,1,"σ wall = p r / (2h)")
+Output(3,3,"p =")
+Output(3,8,round(N,5))
+Output(4,3,"r =")
+Output(4,8,round(R,5))
+Output(5,3,"h =")
+Output(5,8,round(H,5))
+Output(6,1,"σ wall =")
+Output(6,10,round(S,5))
+Output(7,1,"(same unit as p)")
+Output(8,1,"r and h same unit: cancel")
+Output(9,1,"Use r = d/2, not d!")
+Output(10,1,"         [ENTER] menu ►")
+Pause 
+Goto JM
+Lbl KZ
+ClrHome
+Output(1,1,"CHECK YOUR NUMBERS")
+Output(2,1,"Something is 0 that must")
+Output(3,1,"not be (a length, an area")
+Output(4,1,"or two equal points).")
+Output(10,1,"         [ENTER] back ►")
+Pause 
+Goto JM
 Lbl 1
 1→K
 "σ"→Str1
@@ -528,7 +712,7 @@ If F>0 and F≤2(E-F)
 0→X
 If E<0 and ⁻E≤2(E-F)
 0→Y
-max({(Y-X)/190,2R/100})→S
+max({(Y-X)/190,2R/90})→S
 If S=0
 max({abs(D)/50,.05})→S
 (X+Y)/2→M
@@ -569,35 +753,35 @@ TextColor(GREEN)
 Text(14,1,Str1+"₁=",round(E,3),"  "+Str1+"₂=",round(F,3))
 TextColor(RED)
 If K=1 or K=3
-Text(152,1,"τmax=",round(R,3),"   2θp=",round(T,2),"°")
+Text(138,1,"τmax=",round(R,3),"   2θp=",round(T,2),"°")
 If K=2
-Text(152,1,"γmax=",round(2R,3),"   2θp=",round(T,2),"°")
-int(max({0,min({150,(82S-C)/S-14})}))→I
-int(max({0,min({240,(A-M)/S+132+3})}))→O
+Text(138,1,"γmax=",round(2R,3),"   2θp=",round(T,2),"°")
+int(max({0,min({124,(82S-C)/S-14})}))→I
+int(max({0,min({232,(A-M)/S+132+3})}))→O
 TextColor(MAGENTA)
 Text(I,O,"X")
-int(max({0,min({150,(82S+C)/S+2})}))→I
-int(max({0,min({240,(B-M)/S+132+3})}))→O
+int(max({0,min({124,(82S+C)/S+2})}))→I
+int(max({0,min({232,(B-M)/S+132+3})}))→O
 TextColor(NAVY)
 Text(I,O,"Y")
 If K=3
 Then
-int(max({0,min({150,(82S-U)/S-14})}))→I
-int(max({0,min({240,(P-M)/S+132+3})}))→O
+int(max({0,min({124,(82S-U)/S-14})}))→I
+int(max({0,min({232,(P-M)/S+132+3})}))→O
 TextColor(BROWN)
 Text(I,O,"X'")
 End
-int(max({0,min({150,(82S)/S+3})}))→I
-int(max({0,min({240,(E-M)/S+132+3})}))→O
+int(max({0,min({124,(82S)/S+3})}))→I
+int(max({0,min({232,(E-M)/S+132+3})}))→O
 TextColor(GREEN)
 Text(I,O,Str1+"₁")
-int(max({0,min({240,(F-M)/S+132-16})}))→O
+int(max({0,min({232,(F-M)/S+132-16})}))→O
 Text(I,O,Str1+"₂")
 int((0-M)/S+132)→O
 TextColor(DARKGRAY)
-If O≥0 and O≤250
-Text(28,O+4,Str2)
-Text(84,252,Str1)
+If O≥0 and O≤228
+Text(26,O+4,Str2)
+Text(84,244,Str1)
 TextColor(BLACK)
 DispGraph
 Pause 
@@ -937,43 +1121,57 @@ If G=0
 Goto 5Z
 NW/4→M
 pi/4*G^4→I
-If I=0
+60→U
+1→V
+Lbl 5T
+If I≤0 or G=0
 Goto 5Z
 MG/I→S
 ClrHome
-Output(1,1,"BENDING RESULT")
-Output(2,1,"M=FL/4 (N mm)=")
-Output(2,15,round(M,4))
-Output(3,1,"I=πr^4/4(mm^4)=")
-Output(3,16,round(I,4))
-Output(4,1,"σxx = ⁻M y / I")
-Output(5,1,"Top y=+r: COMPRESSION")
-Output(6,3,"σ =")
-Output(6,7,round(⁻S,4))
-Output(6,20,"MPa")
-Output(7,1,"Bottom y=⁻r: TENSION")
-Output(8,3,"σ =")
-Output(8,7,round(S,4))
-Output(8,20,"MPa")
-Output(9,1,"Short: |σ| = FL/(πr³)")
+Output(1,1,"BENDING RESULT (N, mm)")
+Output(2,1,"M = F Lp/4 =")
+Output(2,14,round(M,4))
+Output(3,1,"I (mm^4)   =")
+Output(3,14,round(I,4))
+Output(4,1,"c = y max  =")
+Output(4,14,round(G,4))
+Output(5,1,"σ = ⁻M y / I, |σ| = M c/I")
+Output(6,1,"Top y=+c: COMPRESSION")
+Output(7,3,"σ =")
+Output(7,7,round(⁻S,4))
+Output(7,22,"MPa")
+Output(8,1,"Bottom y=⁻c: TENSION")
+Output(9,3,"σ =")
+Output(9,7,round(S,4))
+Output(9,22,"MPa")
 Output(10,1,"         [ENTER] next ►")
 Pause 
 ClrHome
-Output(1,1,"WILL THE BONE BREAK?")
-Output(2,1,"Class values for bone:")
-Output(3,1,"Tension fails: 60 MPa")
-Output(4,1,"Compression fails:⁻120MPa")
-If abs(S)≥60
-Output(6,1,"TENSION side: BREAKS")
-If abs(S)<60
-Output(6,1,"Tension side: holds")
-If abs(S)≥120
-Output(7,1,"COMPRESSION side: BREAKS")
-If abs(S)<120
-Output(7,1,"Compression side: holds")
-If abs(S)≥60
+Output(1,1,"WILL IT BREAK?")
+If U>0
+Then
+Output(2,1,"Fail σ (tension) =")
+Output(2,20,round(U,4))
+Output(3,1,"Max σ here =")
+Output(3,14,round(S,4))
+If S≥U
+Output(4,1,"σ ≥ fail: it BREAKS")
+If S<U
+Output(4,1,"σ < fail: it holds")
+If N>0 and S>0
+Output(5,1,"F to break = F×fail/σ")
+If N>0 and S>0
+Output(6,3,round(NU/S,5))
+If N>0 and S>0
+Output(6,20,"N")
+Else
+Output(2,1,"No fail σ given.")
+End
+If V=1 and S≥120
+Output(7,1,"Also > 120: top crushes")
+If S≥U and U>0
 Output(8,1,"Tension cracks first, then")
-If abs(S)≥60
+If S≥U and U>0
 Output(9,1,"butterfly fracture.")
 Output(10,1,"         [ENTER] next ►")
 Pause 
@@ -1024,8 +1222,8 @@ Pause
 Goto 5M
 Lbl 5Z
 ClrHome
-Output(1,1,"SIZE IS 0")
-Output(2,1,"Radius must be above 0.")
+Output(1,1,"SIZE PROBLEM")
+Output(2,1,"Sizes must be above 0.")
 Output(10,1,"         [ENTER] back ►")
 Pause 
 If J>0

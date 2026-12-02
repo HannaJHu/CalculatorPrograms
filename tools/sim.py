@@ -77,7 +77,7 @@ def fmt_matrix(m) -> list[str]:
 
 
 # ---------------------------------------------------------------- tokenizer
-FUNCS = ["sub(", "round(", "√(", "max(", "min(", "abs(", "cos(", "sin(", "tan⁻¹(", "R►Pθ(",
+FUNCS = ["ln(", "sub(", "round(", "√(", "max(", "min(", "abs(", "cos(", "sin(", "tan⁻¹(", "R►Pθ(",
          "R►Pr(", "dim(", "not(", "int(", "iPart(", "fPart("]
 NAMES = ["getKey", "Xmin", "Xmax", "Ymin", "Ymax"] + [f"Str{i}" for i in range(10)]
 KEYWORDS = [" and ", " or "]
@@ -92,7 +92,7 @@ TOKEN_RE = re.compile(
         r"(?P<kw> and | or )",
         r"(?P<var>[A-Zθ])",
         r"(?P<pi>π)",
-        r"(?P<op>≠|≤|≥|[-+*/^=<>²ᵀ⁻(){}\[\],°])",
+        r"(?P<op>≠|≤|≥|[-+*/^=<>²³ᵀ⁻(){}\[\],°])",
         r"(?P<sp> )",
     ])
 )
@@ -178,6 +178,8 @@ class Parser:
             kind, val = self.peek()
             if kind == "op" and val == "²":
                 self.take(); v = self.binop("*", v, v)
+            elif kind == "op" and val == "³":
+                self.take(); v = self.binop("*", self.binop("*", v, v), v)
             elif kind == "op" and val == "ᵀ":
                 self.take(); v = [list(r) for r in zip(*v)]
             elif kind == "op" and val == "°":
@@ -354,6 +356,10 @@ class Calc:
             if a[0] < 0:
                 raise TIError("ERR:NONREAL ANS")
             return math.sqrt(a[0])
+        if f == "ln(":
+            if a[0] <= 0:
+                raise TIError("ERR:DOMAIN ln")
+            return math.log(a[0])
         if f == "abs(": return [abs(x) for x in a[0]] if isinstance(a[0], list) else abs(a[0])
         if f == "sub(":
             st, i, n = a
@@ -564,7 +570,7 @@ class Calc:
         if line.startswith("Repeat "):
             self.blocks.append(("Repeat", line[7:], pc))
             return nxt
-        if line.startswith("DelVar ") or line in ("Normal", "Float", "Full"):
+        if line.startswith("DelVar ") or line in ("Normal", "Float", "Full", "Real"):
             return nxt
         if line in ("ClrHome",):
             self.home = [[" "] * 26 for _ in range(10)]; self.cursor = 0; self.screen = "home"
@@ -635,7 +641,7 @@ class Calc:
         if line.startswith("Text("):
             a = self.ev_args(line[5:])
             r, c = a[0], a[1]
-            if not (0 <= r <= 164 and 0 <= c <= 264) or r != int(r) or c != int(c):
+            if not (0 <= r <= 148 and 0 <= c <= 264) or r != int(r) or c != int(c):
                 raise TIError(f"ERR:DOMAIN Text({r},{c})")
             s = "".join(x if isinstance(x, str) else fmt(x) for x in a[2:])
             self.draw_text(int(r), int(c), s)
@@ -791,7 +797,7 @@ class Calc:
         font = ImageFont.truetype(SANS, 11)
         d = ImageDraw.Draw(self.graph)
         w = d.textlength(s, font=font)
-        if c + w > 265:
+        if c + w > 262:
             self.warnings.append(f"line {self.line_no+1}: Text runs past right edge: {s!r} at col {c}")
         d.rectangle([c, r, c + w, r + 12], fill="white")
         d.text((c, r), s, fill=COLORS.get(self.text_color, (0, 0, 0)), font=font)
