@@ -20,7 +20,7 @@ sqrt(H²+C²)→R
 D+R→E
 D-R→F
 R►Pθ(H,C)→T
-Disp "MOHR DRAW TEST 2"
+Disp "MOHR DRAW TEST 3"
 Disp "If an error shows, pick","Quit and read the LAST","number on the screen."
 Pause 
 Disp 1
@@ -34,220 +34,224 @@ Disp 4
 If E<0 and ⁻E≤2(E-F)
 0→Y
 Disp 5
-max({(Y-X)/190,2R/90})→S
+(Y-X)/190→S
 Disp 6
-If S=0
-max({abs(D)/50,.05})→S
+If 2R/90>S
+2R/90→S
 Disp 7
-(X+Y)/2→M
+If S=0
+abs(D)/50+.05→S
 Disp 8
-max({S,abs(M)/1ᴇ7})→S
+(X+Y)/2→M
 Disp 9
-⁻1ᴇ50→Xmin
+If abs(M)/1ᴇ7>S
+abs(M)/1ᴇ7→S
 Disp 10
-1ᴇ50→Xmax
+⁻1ᴇ50→Xmin
 Disp 11
-⁻1ᴇ50→Ymin
+1ᴇ50→Xmax
 Disp 12
-1ᴇ50→Ymax
+⁻1ᴇ50→Ymin
 Disp 13
-M-132S→Xmin
+1ᴇ50→Ymax
 Disp 14
-M+132S→Xmax
+M-132S→Xmin
 Disp 15
-⁻82S→Ymin
+M+132S→Xmax
 Disp 16
-82S→Ymax
+⁻82S→Ymin
 Disp 17
-FnOff 
+82S→Ymax
 Disp 18
-PlotsOff 
+FnOff 
 Disp 19
-AxesOff
+PlotsOff 
 Disp 20
-GridOff
+AxesOff
 Disp 21
-LabelOff
+GridOff
 Disp 22
-CoordOff
+LabelOff
 Disp 23
-ClrDraw
+CoordOff
 Disp 24
-Line(M-130S,0,M+130S,0,1,DARKGRAY)
+ClrDraw
 Disp 25
+Line(M-130S,0,M+130S,0,1,DARKGRAY)
+Disp 26
 If M-130S<0 and M+130S>0
 Line(0,⁻80S,0,80S,1,DARKGRAY)
-Disp 26
-If R>0
-Circle(D,0,R,BLUE)
 Disp 27
 If R>0
-Line(A,C,B,⁻C,1,LTGRAY)
+Circle(D,0,R,BLUE)
 Disp 28
 If R>0
-Line(D,0,A,C,1,ORANGE)
+Line(A,C,B,⁻C,1,LTGRAY)
 Disp 29
-Pt-On(D,0,3,ORANGE)
+If R>0
+Line(D,0,A,C,1,ORANGE)
 Disp 30
-Pt-On(E,0,2,GREEN)
+Pt-On(D,0,3,ORANGE)
 Disp 31
-Pt-On(F,0,2,GREEN)
+Pt-On(E,0,2,GREEN)
 Disp 32
+Pt-On(F,0,2,GREEN)
+Disp 33
 If R>0
 Pt-On(D,R,3,RED)
-Disp 33
-Pt-On(A,C,2,MAGENTA)
 Disp 34
-Pt-On(B,⁻C,2,NAVY)
+Pt-On(A,C,2,MAGENTA)
 Disp 35
+Pt-On(B,⁻C,2,NAVY)
+Disp 36
 If K=3
 Then
 Pt-On(P,U,2,BROWN)
-Disp 36
-Pt-On(V,⁻U,2,BROWN)
 Disp 37
-Line(P,U,V,⁻U,1,BROWN)
+Pt-On(V,⁻U,2,BROWN)
 Disp 38
-End
+Line(P,U,V,⁻U,1,BROWN)
 Disp 39
-TextColor(BLACK)
+End
 Disp 40
-Text(2,2,Str1+"c=")
+TextColor(BLACK)
 Disp 41
-Text(2,30,round(D,L-1))
+Text(2,2,Str1+"c=")
 Disp 42
-Text(2,120,"r=")
+Text(2,30,round(D,L-1))
 Disp 43
-Text(2,140,round(R,L-1))
+Text(2,120,"r=")
 Disp 44
-TextColor(GREEN)
+Text(2,140,round(R,L-1))
 Disp 45
-Text(16,2,Str1+"₁=")
+TextColor(GREEN)
 Disp 46
-Text(16,30,round(E,L-1))
+Text(16,2,Str1+"₁=")
 Disp 47
-Text(16,120,Str1+"₂=")
+Text(16,30,round(E,L-1))
 Disp 48
-Text(16,150,round(F,L-1))
+Text(16,120,Str1+"₂=")
 Disp 49
-TextColor(RED)
+Text(16,150,round(F,L-1))
 Disp 50
-If K≠2
-Text(134,2,"τmax=")
+TextColor(RED)
 Disp 51
 If K≠2
-Text(134,50,round(R,L-1))
+Text(134,2,"τmax=")
 Disp 52
-If K=2
-Text(134,2,"γmax=")
+If K≠2
+Text(134,50,round(R,L-1))
 Disp 53
 If K=2
-Text(134,50,round(2R,L-1))
+Text(134,2,"γmax=")
 Disp 54
-Text(134,120,"2θp=")
+If K=2
+Text(134,50,round(2R,L-1))
 Disp 55
-Text(134,150,round(T,2))
+Text(134,120,"2θp=")
 Disp 56
-(80S-C)/S-12→I
+Text(134,150,round(T,2))
 Disp 57
-If I<32
-32→I
+(80S-C)/S-12→I
 Disp 58
-If I>118
-118→I
-Disp 59
-iPart(I)→I
-Disp 60
-(A-M)/S+135→O
-Disp 61
-If O<2
-2→O
-Disp 62
-If O>210
-210→O
-Disp 63
-iPart(O)→O
-Disp 64
-TextColor(MAGENTA)
-Disp 65
-Text(I,O,"X")
-Disp 66
-(80S+C)/S+2→I
-Disp 67
 If I<32
 32→I
-Disp 68
+Disp 59
 If I>118
 118→I
-Disp 69
+Disp 60
 iPart(I)→I
-Disp 70
-(B-M)/S+135→O
-Disp 71
+Disp 61
+(A-M)/S+135→O
+Disp 62
 If O<2
 2→O
-Disp 72
+Disp 63
 If O>210
 210→O
-Disp 73
+Disp 64
 iPart(O)→O
+Disp 65
+TextColor(MAGENTA)
+Disp 66
+Text(I,O,"X")
+Disp 67
+(80S+C)/S+2→I
+Disp 68
+If I<32
+32→I
+Disp 69
+If I>118
+118→I
+Disp 70
+iPart(I)→I
+Disp 71
+(B-M)/S+135→O
+Disp 72
+If O<2
+2→O
+Disp 73
+If O>210
+210→O
 Disp 74
-TextColor(NAVY)
+iPart(O)→O
 Disp 75
-Text(I,O,"Y")
+TextColor(NAVY)
 Disp 76
+Text(I,O,"Y")
+Disp 77
 If K=3
 Then
 (80S-U)/S-12→I
-Disp 77
+Disp 78
 If I<32
 32→I
-Disp 78
+Disp 79
 If I>118
 118→I
-Disp 79
-iPart(I)→I
 Disp 80
-(P-M)/S+135→O
+iPart(I)→I
 Disp 81
-If O<2
-2→O
+(P-M)/S+135→O
 Disp 82
-If O>210
-210→O
+If O<2
+2→O
 Disp 83
-iPart(O)→O
+If O>210
+210→O
 Disp 84
-TextColor(BROWN)
+iPart(O)→O
 Disp 85
-Text(I,O,"X'")
+TextColor(BROWN)
 Disp 86
-End
+Text(I,O,"X'")
 Disp 87
-TextColor(GREEN)
+End
 Disp 88
-(E-M)/S+135→O
+TextColor(GREEN)
 Disp 89
-If O<2
-2→O
+(E-M)/S+135→O
 Disp 90
-If O>210
-210→O
-Disp 91
-iPart(O)→O
-Disp 92
-Text(84,O,Str1+"₁")
-Disp 93
-(F-M)/S+114→O
-Disp 94
 If O<2
 2→O
-Disp 95
+Disp 91
 If O>210
 210→O
-Disp 96
+Disp 92
 iPart(O)→O
+Disp 93
+Text(84,O,Str1+"₁")
+Disp 94
+(F-M)/S+114→O
+Disp 95
+If O<2
+2→O
+Disp 96
+If O>210
+210→O
 Disp 97
+iPart(O)→O
+Disp 98
 Text(84,O,Str1+"₂")
 Disp 999
 TextColor(BLACK)

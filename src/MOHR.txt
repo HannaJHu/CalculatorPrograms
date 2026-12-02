@@ -41,7 +41,7 @@ TextColor(MAGENTA)
 Text(42,170,"X")
 Text(112,86,"Y")
 TextColor(DARKGRAY)
-Text(132,40,"BME tissue mechanics  v4")
+Text(132,40,"BME tissue mechanics  v5")
 Text(148,70,"press ENTER to start")
 TextColor(BLACK)
 Pause 
@@ -58,7 +58,6 @@ Lbl J1
 0→P
 3→N
 "STRESS ELEMENT GIVENS"→Str4
-"σ₁₁ (normal x)σ₂₂ (normal y)σ₁₂ (shear)   "→Str3
 {90,⁻60,20}→ʟMOHD
 Goto F0
 Lbl J2
@@ -66,7 +65,6 @@ Lbl J2
 8→P
 5→N
 "FORCES ON A BLOCK"→Str4
-"Fx (N or mN)  Fy (N or mN)  Fshear        face a (mm)   face b (mm)   "→Str3
 {200,350,0,20,2}→ʟMOHD
 Goto F0
 Lbl J3
@@ -74,7 +72,6 @@ Lbl J3
 16→P
 3→N
 "STRAIN ELEMENT GIVENS"→Str4
-"ε₁₁ (normal x)ε₂₂ (normal y)γ₁₂ (eng.)    "→Str3
 {.0005,⁻.0003,.0004}→ʟMOHD
 Goto F0
 Lbl J4
@@ -82,7 +79,6 @@ Lbl J4
 24→P
 4→N
 "TURN BY θ GIVENS"→Str4
-"σ₁₁ (normal x)σ₂₂ (normal y)σ₁₂ (shear)   θ (degrees)   "→Str3
 {90,⁻60,20,30}→ʟMOHD
 Goto F0
 Lbl J5
@@ -90,7 +86,6 @@ Lbl J5
 32→P
 6→N
 "TISSUE PULL TEST GIVENS"→Str4
-"mass (grams)  or F (N)      width w (mm)  thick t (mm)  L₀ (mm)       L new (mm)    "→Str3
 {250,0,15,1,20,25}→ʟMOHD
 Goto F0
 Lbl J6
@@ -98,7 +93,6 @@ Lbl J6
 40→P
 8→N
 "BENDING: r = d/2 !"→Str4
-"F (N)         post span Lp  r out (mm)    r in (0=solid)rect width b  rect thick t  M if given    fail σ (MPa)  "→Str3
 {1000,400,15,10,0,0,0,60}→ʟMOHD
 Goto F0
 Lbl J7
@@ -106,7 +100,6 @@ Lbl J7
 56→P
 7→N
 "TRUE VS ENGINEERING"→Str4
-"F (N or mN)   L₀ (mm)       L now (mm)    width₀ (mm)   thick₀ (mm)   width now     thick now     "→Str3
 {500,5,6.8,20,.5,18,.4}→ʟMOHD
 Goto F0
 Lbl J8
@@ -114,7 +107,6 @@ Lbl J8
 64→P
 4→N
 "E FROM 2 POINTS"→Str4
-"ε₁            σ₁            ε₂            σ₂            "→Str3
 {.24,45,.32,73}→ʟMOHD
 Goto F0
 Lbl J9
@@ -122,7 +114,6 @@ Lbl J9
 72→P
 4→N
 "σ AND ε CHECK"→Str4
-"F (N)         diameter d mm E (MPa)       ult strain    "→Str3
 {100,5,800,.08}→ʟMOHD
 Goto F0
 Lbl JA
@@ -130,7 +121,6 @@ Lbl JA
 80→P
 3→N
 "LAPLACE: r = d/2 !"→Str4
-"p (kPa)       r (mm)        wall h (mm)   "→Str3
 {13.3,12,2}→ʟMOHD
 Goto F0
 Lbl F0
@@ -154,8 +144,84 @@ Then
 ClrHome
 Output(1,1,Str4)
 For(X,1,N)
-Output(X+1,2,sub(Str3,14X-13,14))
 Output(X+1,16,round(ʟMOHR(P+X),6))
+End
+If J=1
+Then
+Output(2,2,"σ₁₁ (normal x)")
+Output(3,2,"σ₂₂ (normal y)")
+Output(4,2,"σ₁₂ (shear)")
+End
+If J=2
+Then
+Output(2,2,"Fx (N or mN)")
+Output(3,2,"Fy (N or mN)")
+Output(4,2,"Fshear")
+Output(5,2,"face a (mm)")
+Output(6,2,"face b (mm)")
+End
+If J=3
+Then
+Output(2,2,"ε₁₁ (normal x)")
+Output(3,2,"ε₂₂ (normal y)")
+Output(4,2,"γ₁₂ (eng.)")
+End
+If J=4
+Then
+Output(2,2,"σ₁₁ (normal x)")
+Output(3,2,"σ₂₂ (normal y)")
+Output(4,2,"σ₁₂ (shear)")
+Output(5,2,"θ (degrees)")
+End
+If J=5
+Then
+Output(2,2,"mass (grams)")
+Output(3,2,"or F (N)")
+Output(4,2,"width w (mm)")
+Output(5,2,"thick t (mm)")
+Output(6,2,"L₀ (mm)")
+Output(7,2,"L new (mm)")
+End
+If J=6
+Then
+Output(2,2,"F (N)")
+Output(3,2,"post span Lp")
+Output(4,2,"r out (mm)")
+Output(5,2,"r in (0=solid)")
+Output(6,2,"rect width b")
+Output(7,2,"rect thick t")
+Output(8,2,"M if given")
+Output(9,2,"fail σ (MPa)")
+End
+If J=7
+Then
+Output(2,2,"F (N or mN)")
+Output(3,2,"L₀ (mm)")
+Output(4,2,"L now (mm)")
+Output(5,2,"width₀ (mm)")
+Output(6,2,"thick₀ (mm)")
+Output(7,2,"width now")
+Output(8,2,"thick now")
+End
+If J=8
+Then
+Output(2,2,"ε₁")
+Output(3,2,"σ₁")
+Output(4,2,"ε₂")
+Output(5,2,"σ₂")
+End
+If J=9
+Then
+Output(2,2,"F (N)")
+Output(3,2,"diameter d mm")
+Output(4,2,"E (MPa)")
+Output(5,2,"ult strain")
+End
+If J=10
+Then
+Output(2,2,"p (kPa)")
+Output(3,2,"r (mm)")
+Output(4,2,"wall h (mm)")
 End
 Output(10,2,"SOLVE ►")
 Output(10,12,"↑↓ ENTER=edit")
@@ -183,7 +249,101 @@ If X=105 and I≤N
 Then
 ClrHome
 Disp "TYPE A NEW VALUE FOR:"
-Disp sub(Str3,14I-13,14)
+If J=1 and I=1
+"σ₁₁ (normal x)"→Str5
+If J=1 and I=2
+"σ₂₂ (normal y)"→Str5
+If J=1 and I=3
+"σ₁₂ (shear)"→Str5
+If J=2 and I=1
+"Fx (N or mN)"→Str5
+If J=2 and I=2
+"Fy (N or mN)"→Str5
+If J=2 and I=3
+"Fshear"→Str5
+If J=2 and I=4
+"face a (mm)"→Str5
+If J=2 and I=5
+"face b (mm)"→Str5
+If J=3 and I=1
+"ε₁₁ (normal x)"→Str5
+If J=3 and I=2
+"ε₂₂ (normal y)"→Str5
+If J=3 and I=3
+"γ₁₂ (eng.)"→Str5
+If J=4 and I=1
+"σ₁₁ (normal x)"→Str5
+If J=4 and I=2
+"σ₂₂ (normal y)"→Str5
+If J=4 and I=3
+"σ₁₂ (shear)"→Str5
+If J=4 and I=4
+"θ (degrees)"→Str5
+If J=5 and I=1
+"mass (grams)"→Str5
+If J=5 and I=2
+"or F (N)"→Str5
+If J=5 and I=3
+"width w (mm)"→Str5
+If J=5 and I=4
+"thick t (mm)"→Str5
+If J=5 and I=5
+"L₀ (mm)"→Str5
+If J=5 and I=6
+"L new (mm)"→Str5
+If J=6 and I=1
+"F (N)"→Str5
+If J=6 and I=2
+"post span Lp"→Str5
+If J=6 and I=3
+"r out (mm)"→Str5
+If J=6 and I=4
+"r in (0=solid)"→Str5
+If J=6 and I=5
+"rect width b"→Str5
+If J=6 and I=6
+"rect thick t"→Str5
+If J=6 and I=7
+"M if given"→Str5
+If J=6 and I=8
+"fail σ (MPa)"→Str5
+If J=7 and I=1
+"F (N or mN)"→Str5
+If J=7 and I=2
+"L₀ (mm)"→Str5
+If J=7 and I=3
+"L now (mm)"→Str5
+If J=7 and I=4
+"width₀ (mm)"→Str5
+If J=7 and I=5
+"thick₀ (mm)"→Str5
+If J=7 and I=6
+"width now"→Str5
+If J=7 and I=7
+"thick now"→Str5
+If J=8 and I=1
+"ε₁"→Str5
+If J=8 and I=2
+"σ₁"→Str5
+If J=8 and I=3
+"ε₂"→Str5
+If J=8 and I=4
+"σ₂"→Str5
+If J=9 and I=1
+"F (N)"→Str5
+If J=9 and I=2
+"diameter d mm"→Str5
+If J=9 and I=3
+"E (MPa)"→Str5
+If J=9 and I=4
+"ult strain"→Str5
+If J=10 and I=1
+"p (kPa)"→Str5
+If J=10 and I=2
+"r (mm)"→Str5
+If J=10 and I=3
+"wall h (mm)"→Str5
+Disp Str5
 Disp "It is now:"
 Disp ʟMOHR(P+I)
 Disp "Negative: use (⁻) key"
@@ -717,11 +877,14 @@ If F>0 and F≤2(E-F)
 0→X
 If E<0 and ⁻E≤2(E-F)
 0→Y
-max({(Y-X)/190,2R/90})→S
+(Y-X)/190→S
+If 2R/90>S
+2R/90→S
 If S=0
-max({abs(D)/50,.05})→S
+abs(D)/50+.05→S
 (X+Y)/2→M
-max({S,abs(M)/1ᴇ7})→S
+If abs(M)/1ᴇ7>S
+abs(M)/1ᴇ7→S
 ⁻1ᴇ50→Xmin
 1ᴇ50→Xmax
 ⁻1ᴇ50→Ymin
