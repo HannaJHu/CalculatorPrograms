@@ -494,6 +494,7 @@ class Calc:
                 raise TIError(f"line {pc+1}: {line}\n  {e}") from None
             if pc is None:
                 break
+        self.snap("end")
         self.finished = True
 
     def skip_block(self, pc, stop_at_else):
@@ -617,6 +618,7 @@ class Calc:
                 raise TIError("script gave ENTER but Input needs a number")
             val = self.ev(k)
             self.disp_line(prompt + k)
+            self.snap(f"input {prompt.strip()}")
             self.vars[m.group(2)] = float(val)
             return nxt
         if line.startswith("Disp "):
@@ -693,8 +695,8 @@ class Calc:
         elif target in self.window:
             self.window[target] = float(val)
             w = self.window
-            if w["Xmin"] >= w["Xmax"] and target == "Xmax" or w["Ymin"] >= w["Ymax"] and target == "Ymax":
-                raise TIError("ERR:WINDOW RANGE")
+            if w["Xmin"] >= w["Xmax"] or w["Ymin"] >= w["Ymax"]:
+                raise TIError(f"ERR:WINDOW RANGE: storing {target} made min ≥ max (widen with ±1ᴇ50 first)")
         elif target.startswith("Str"):
             if not isinstance(val, str):
                 raise TIError("ERR:DATA TYPE")

@@ -55,6 +55,9 @@ MOHR was built from Hanna's BME 110A lecture notes (Classes 17–19, the Mohr's 
 | 15 | **ERR:INVALID DIM at `sub(`** (real calculator) | Hanna's Goto photo, "PROGRAM LINE 157" | no `sub(` |
 | 16 | Study guide: lesson pills broke the Back button | guide reviewer subagent | pushState on pill clicks |
 | 17 | Study guide steps said "change a value" without saying how to get back | guide reviewer subagent | every "run it again" step says the exact path back |
+| 18 | Window set Xmin first while the old Xmax was smaller (Xmin ≥ Xmax for a moment) | auditor subagent | widen to ±1ᴇ50 first; the simulator now fails on min ≥ max |
+| 19 | The 2θp value at column 175 sat in the failing step | MOHRDBG step 28 | moved to column 150; constant text ≤ 230, labels ≤ 210 |
+| 20 | Three fixes had no test, so they could be undone silently | skill audit | planted-bug tests for Real mode, window widening and whole-number label positions |
 
 ## The real-hardware debugging loop (fastest method)
 1. Ask for a photo of the error screen. It shows the error type.

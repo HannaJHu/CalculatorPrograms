@@ -35,6 +35,25 @@ BANNED = [
     (r"\bAsm\(|\bArchive\b|\bUnArchive\b|\bDelVar\s+(?!ʟ)", "do not touch assembly, archive, or delete the user's variables (only your own custom lists)."),
 ]
 
+def untokenizable(text):
+    """Characters in a string that the build cannot turn into calculator tokens."""
+    try:
+        from tivars.models import TI_84PCE
+        from tivars.tokenizer.encoder import encode
+    except ImportError:
+        return []
+    trie = TI_84PCE.tokens.tries["en"]
+    bad = []
+    for ch in sorted(set(text)):
+        if ch in "π√" or ch in "⁻¹":
+            continue  # build.py swaps these in strings
+        try:
+            encode(f'"{ch}"', trie=trie, mode="smart")
+        except Exception:  # noqa: BLE001
+            bad.append(ch)
+    return bad
+
+
 HEADER_MODES = ["Normal", "Float", "Real", "Func", "DEC", "Full"]
 
 
@@ -45,9 +64,9 @@ def lint(path):
     header = lines[:20]
     for m in HEADER_MODES:
         if m not in [l.strip() for l in header]:
-            warn(1, f"program should set {m} mode in its first lines (her calculator was in a+bi / FRAC modes)")
+            err(1, f"program must set {m} mode in its first lines (her calculator was in a+bi mode; FRAC, Sci and Par modes also break screens)")
     if not any(l.strip() in ("Degree", "Radian") for l in header):
-        warn(1, "program should set Degree (or Radian) at the start")
+        err(1, "program must set Degree (or Radian) at the start")
 
     for n, raw in enumerate(lines, 1):
         line = raw.rstrip()
@@ -57,11 +76,13 @@ def lint(path):
         for s in strings_in(line):
             if "→" in s:
                 err(n, "'→' inside a string ends the string on the calculator")
+            for ch in untokenizable(s.replace("→", "")):
+                err(n, f"character {ch!r} has no calculator token (use +/-, about, ×, / instead of ±, ≈, ·, ÷)")
         for pat, msg in BANNED:
             if re.search(pat, code):
                 err(n, msg)
         # unary minus written with the subtraction sign
-        if re.search(r'(^|[(,→=<>≤≥≠{]|\bIf |\bThen)\s*-\s*[\dA-Zθ.(]', code) or re.search(r'^-', code):
+        if re.search(r'(^|[(,→=<>≤≥≠{*/^]|\bIf |\bThen)\s*-\s*[\dA-Zθ.(]', code) or re.search(r'^-', code):
             err(n, "negative numbers need ⁻ (the (-) key), not - (subtraction): ERR:SYNTAX")
         # labels
         m = re.fullmatch(r"Lbl (\S+)", line)
@@ -82,6 +103,11 @@ def lint(path):
                 stack.pop()
         elif line.startswith(("Goto ", "Menu(")) and stack:
             err(n, f"{line.split('(')[0].split(' ')[0]} inside an open {stack[-1][0]} block (opened line {stack[-1][1]}) leaks memory -> ERR:MEMORY")
+        # window stores: widen first so Xmin < Xmax at every moment
+        if re.search(r"→Xmin$", line) and "1ᴇ50" not in line:
+            near = lines[max(0, n - 7):n - 1]
+            if not any("1ᴇ50→Xmax" in l for l in near):
+                warn(n, "store ⁻1ᴇ50→Xmin, 1ᴇ50→Xmax, ⁻1ᴇ50→Ymin, 1ᴇ50→Ymax first, so Xmin is never ≥ Xmax while the window changes")
         # Output( bounds
         m = re.match(r'Output\((\d+),(\d+),"([^"]*)"\)$', line)
         if m:
@@ -106,7 +132,7 @@ def lint(path):
             if r > 148:
                 err(n, f"Text( row {r} > 148: ERR:DOMAIN on the real CE (MOHR v1 crashed at row 152)")
             if c > 230:
-                warn(n, f"Text( column {c} is close to the right edge; keep text inside column ~230")
+                warn(n, f"Text( column {c}: keep constant text at column 230 or less (about 9 px per character must fit before 264)")
         if line.startswith("Text("):
             depth, nargs = 0, 1
             for ch in code[5:]:
@@ -119,7 +145,7 @@ def lint(path):
             if nargs > 3:
                 warn(n, "Text( with several values: use one value per Text( call (the proven-safe form)")
             if not re.match(r"Text\(\d+,\d+,", line):
-                warn(n, "Text( with a computed position: clamp row to 0..148 and column to 0..230 with If checks, then iPart(")
+                warn(n, "Text( with a computed position: clamp row to 32..118 (≤134 at most) and column to 2..210 with If checks, then iPart(")
         # Menu(
         if line.startswith("Menu("):
             parts = strings_in(line)

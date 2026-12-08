@@ -110,6 +110,11 @@ CASES = [
     ("Tissue: negative width still pulls", START + ["5", "1", "1", "100", "1", "⁻5", "2", "1", "3", "9"],
      dict(vars={"L": 10.0})),
     ("Bone: negative force breaks check", START + ["6", "⁻100000", "300", "1", "10", "3", "9"], dict()),
+    ("Draw near 0, then far from 0 (window moves past the old range)",
+     START + ["2", "1", "2", "3", "1", "5", "1000", "1002", "1", "1", "6", "9"], dict(vars=mohr(1000, 1002, 1))),
+    ("Draw with extreme values (labels must be clamped onto the screen)",
+     START + ["2", "1ᴇ6", "0", "1", "1", "6", "9"], dict(vars=mohr(1e6, 0, 1))),
 ]
+
 
 

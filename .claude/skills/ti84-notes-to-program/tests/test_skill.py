@@ -83,8 +83,10 @@ def test_answers_match_independent_physics(tmp_path):
     prog = make(tmp_path, GOOD)
     c = run_script(["ENTER", "1", "1", "⏎", "90", "↓", "⏎", "⁻60", "↓", "⏎", "20", "↓", "⏎", "6", "9"], path=prog)
     assert c.finished
-    assert round(c.vars["E"]) == 93 and round(c.vars["F"]) == -63 and round(c.vars["R"]) == 78
-    assert abs(c.vars["θ"] - 7.5) < 0.05
+    r = math.sqrt(((90 - -60) / 2) ** 2 + 20 ** 2)          # independent: half-difference, then radius
+    assert math.isclose(c.vars["E"], 15 + r) and math.isclose(c.vars["F"], 15 - r) and math.isclose(c.vars["R"], r)
+    assert math.isclose(c.vars["θ"], math.degrees(math.atan2(20, 75)) / 2)
+    assert round(c.vars["E"]) == 93 and round(c.vars["F"]) == -63 and round(c.vars["R"]) == 78  # class key
 
 
 # ---------------------------------------------------------------- build checks
@@ -258,3 +260,56 @@ def test_debug_program_points_at_the_bad_line(tmp_path):
     # the line right after "Disp k" (skipping a single-line If) is the failing Text(152,...)
     i = lines.index(f"Disp {k}")
     assert "Text(152" in lines[i + 1] or "Text(152" in lines[i + 2]
+
+
+# ---------------------------------------------------------------- the three fixes the audit found unguarded
+def test_removing_real_mode_is_caught(tmp_path):
+    errors = lint_errors(tmp_path, mutate(GOOD, "Normal\nReal\n", "Normal\n"))
+    assert any("Real" in e for e in errors)
+
+
+def test_removing_window_widen_is_caught(tmp_path):
+    bad = mutate(GOOD, "⁻1ᴇ50→Xmin\n1ᴇ50→Xmax\n⁻1ᴇ50→Ymin\n1ᴇ50→Ymax\n", "")
+    fails, _ = failing_cases(tmp_path, bad, ["window moves"])
+    assert fails > 0
+
+
+def test_removing_whole_number_rounding_of_label_position_is_caught(tmp_path):
+    # Text( positions must be whole numbers on the real CE (tibasicdev: ERR:DOMAIN otherwise)
+    bad = mutate(GOOD, "iPart(O)→O\n", "", count=1)
+    fails, _ = failing_cases(tmp_path, bad, ["class quiz"])
+    assert fails > 0
+
+
+MORE_LINT = [
+    ("10-item Menu", 'Menu("BONE RESULTS","STRESS AT x AND y",5X,', 'Menu("BONE RESULTS","A",5X,"B",5X,"C",5X,"D",5X,"E",5X,"F",5X,"G",5X,"STRESS AT x AND y",5X,', "more than 9"),
+    ("Goto inside For(", "For(Y,1,N)\nX+abs(ʟMOHR(P+Y))→X", "For(Y,1,N)\nGoto JM\nX+abs(ʟMOHR(P+Y))→X", "leaks memory"),
+    ("÷ in a string", 'Output(1,1,"STRESS MOHR\'S CIRCLE")', 'Output(1,1,"a ÷ b")', "no calculator token"),
+    ("times-minus", "M-132S→Xmin", "M*-132S→Xmin", "negative"),
+]
+
+
+@pytest.mark.parametrize("name,old,new,keyword", MORE_LINT, ids=[b[0] for b in MORE_LINT])
+def test_lint_catches_more(tmp_path, name, old, new, keyword):
+    errors = lint_errors(tmp_path, mutate(GOOD, old, new))
+    assert any(keyword in e for e in errors), f"lint missed: {name}\n{errors}"
+
+
+def test_example_preview_and_guide_scripts_still_match_the_program(tmp_path):
+    """The gallery and study-guide key scripts must still walk the real menus (they went stale once)."""
+    import importlib.util
+    from sim import run_script
+    ex = SKILL / "examples" / "mohr"
+    old_argv = sys.argv
+    sys.argv = ["x", str(tmp_path / "out")]
+    try:
+        for mod_name in ("gallery", "guide_shots"):
+            spec = importlib.util.spec_from_file_location(mod_name, ex / f"{mod_name}.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            scripts = ([s[2] for s in mod.SECTIONS] if mod_name == "gallery" else list(mod.CASES.values()))
+            for keys in scripts:
+                c = run_script(["ENTER"] + keys, path=ex / "MOHR.8xp")
+                assert c.finished and not c.script and not c.warnings, (mod_name, keys)
+    finally:
+        sys.argv = old_argv

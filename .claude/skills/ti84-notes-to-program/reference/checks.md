@@ -7,7 +7,7 @@ Run every check below, in order. Spawn the subagent checks in parallel, in the b
 python3 scripts/lint.py SRC.txt                                  # 0 errors required
 python3 scripts/build.py SRC.txt --name NAME                     # refuses bad tokens
 python3 scripts/run_cases.py NAME.8xp cases_NAME.py --shots OUT  # all cases pass
-python3 -m pytest -q tests/                                      # the skill's own tests
+python3 -m pytest -q tests/                                      # the skill's own tests (run from the skill folder)
 ```
 Then **look at the screenshots yourself**: every graph, every form and every results screen, at least one per menu path, plus edge cases (r = 0, all zeros, values far from 0, huge values, tiny strain values). One window bug was only found by looking.
 

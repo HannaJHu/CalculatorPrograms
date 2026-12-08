@@ -1,6 +1,6 @@
 """Add calculator (MOHR) sections, a problem finder and back navigation to the study guide.
 
-Usage: python3 tools/guide_insert.py <in.html> <out.html> <index.json>
+Usage: python3 guide_insert.py <in.html> <out.html> <index.json>
 """
 import json
 import sys

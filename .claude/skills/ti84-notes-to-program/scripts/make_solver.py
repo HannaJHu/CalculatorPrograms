@@ -14,7 +14,9 @@ where FORMS is a list of dicts, one per problem type found on past exams:
      "solve": "K1"}                       # label of YOUR solve block
 Your solve block reads row k of form f as ʟ<list>(8(f-1)+k), shows the answers,
 then ends with Goto JM (or another menu). Variables used by the engine:
-I D J N P X Y, Str4, Str5, ʟ<list> and ʟ<list[:-1]>D. CLEAR on a form returns to JM.
+I D J N P X Y, Str4, Str5, ʟ<list> and the defaults list ʟ<first 4 letters>D
+(for list "MOHR" that is ʟMOHD: delete it on Quit with DelVar). CLEAR on a form
+returns to JM. If every value of a form is 0, the form reloads the class example.
 
 Command line: python3 make_solver.py demo   (prints a demo section)
 """

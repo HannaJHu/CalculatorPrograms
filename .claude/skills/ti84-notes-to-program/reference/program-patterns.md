@@ -38,6 +38,8 @@ Pause
 ```
 Put the **version label** (v1, v2…) on the splash screen, and raise it every time you send a new file.
 
+Keep the splash drawing between pixel rows 30 and 125, so it never touches the text at rows 2, 17, 132 and 148. Lint and the simulator cannot see overlaps, so look at the splash screenshot.
+
 ## 2. Main menu (in MOHR, Lbl 0)
 ```
 Lbl 0
@@ -105,6 +107,7 @@ Pause
 Goto JM
 ```
 Every solve block must:
+- show the givens it used, each with its units (p = 13.3 kPa, r = 12 mm)
 - guard every division
 - show the **formula next to each answer**
 - note the units
@@ -183,4 +186,4 @@ ClrHome
 Output(1,1,"Good luck on your exam!")
 Output(5,1,"")
 ```
-The empty `Output(` at the end hides "Done".
+The empty `Output(` at the end hides "Done". The defaults list that make_solver uses is named from the first 4 letters of your list name plus D (list `ʟMOHR` gives `ʟMOHD`). Delete only that one on Quit, and keep `ʟMOHR` so her last givens are remembered.

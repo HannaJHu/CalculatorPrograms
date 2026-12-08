@@ -1,6 +1,6 @@
 ---
 name: ti84-notes-to-program
-description: Turn a student's class notes (lecture PDFs, slides, handwritten-note screenshots, past exams) into a comprehensive, tested TI-84 Plus CE TI-BASIC program (.8xp) with step-by-step teaching screens, an Exam Solver that takes the givens and shows every answer, definitions, a formula sheet and drawings. Includes build, lint, simulator, test and debug tools, the review checks, and every real-calculator lesson learned. Use when Hanna asks to make, fix or extend a calculator program from her notes.
+description: Turn class notes (lecture PDFs, slides, note screenshots, past exams) into a comprehensive, tested TI-84 Plus CE TI-BASIC graphing calculator program (.8xp) with step-by-step teaching screens, an exam solver that takes the givens and shows every answer, definitions, a formula sheet and drawings. Includes build, lint, simulator, test and debug tools, the review checks, and every real-calculator lesson learned. Use when Hanna (or anyone) asks to make, fix or extend a calculator program for a class, turn notes into a TI-84 program, or fix a calculator error such as ERR:DOMAIN, ERR:SYNTAX or ERR:INVALID DIM.
 ---
 
 # Notes to TI-84 Plus CE program
@@ -14,6 +14,14 @@ This skill turns class notes into a calculator program that a student can trust 
 - `reference/checks.md`: the review checks and their subagent prompts.
 - `reference/build-log.md`: the full history of how MOHR was made.
 - `examples/mohr/`: the working program (v5), its 46 test cases, and the study-guide tools.
+
+## Where to run
+- **Run every command from this skill's folder**, and keep each new program in its own work folder, for example `work/NAME/`. Needs Python 3.11+ and `pip install tivars pillow pytest`, which needs network access.
+- **In Claude Code:** use AskUserQuestion for questions, SendUserFile to send the .8xp, the Artifact tool for previews and background subagents for the checks, **if available**. Commit and push when done.
+- **In claude.ai:**
+  - ask questions in plain text
+  - save the .8xp to `/mnt/user-data/outputs/`
+  - run the review checks one after another yourself if there are no subagents
 
 ## How Hanna wants to work
 - **Ask first.** Read every file she shared, then ask 2–4 short multiple-choice questions (AskUserQuestion) before building. Never ask for something her files already answer.
@@ -32,7 +40,7 @@ This skill turns class notes into a calculator program that a student can trust 
    - topics and formulas, in her notation
    - sign conventions
    - the order of steps she was taught
-   - every worked example and quiz, with its numbers and answers (these become test cases)
+   - every worked example and quiz, with its numbers and answers (these become test cases). If a problem type has no class example, ask her for one, or use simple round numbers and say so.
    - every problem type on past exams (these become Exam Solver forms)
    - slips in her notes (for example 8.5 vs 8.75, "diameter 35" but r = 35 used). Tell her about these.
 3. Ask your questions, for example:
@@ -66,7 +74,8 @@ Use the research prompt in `reference/checks.md` for any command not already in 
 9. **Back paths everywhere:** a last item MAIN MENU or BACK on every menu, CLEAR on forms, and "[on], then 1:Quit, never Goto" on the help page.
 
 ### 3. Write the source
-- Write the source in `src/NAME.txt`, one statement per line, using `reference/program-patterns.md`.
+- Write the source in `work/NAME/NAME.txt`, one statement per line, using `reference/program-patterns.md`.
+- **Show the rounding:** when the class key rounds an answer (166 vs 166.25), the screen shows the full value, and the study guide says the key rounds it.
 - **Code vs strings:**
   - in code, write `pi` and `sqrt(`
   - in strings, `π` and `√` are fine
@@ -84,10 +93,10 @@ The format is in `scripts/run_cases.py`. `examples/mohr/cases_mohr.py` is a full
 
 ### 5. Build and check (every change)
 ```bash
-python3 scripts/lint.py src/NAME.txt
-python3 scripts/build.py src/NAME.txt --name NAME
-python3 scripts/run_cases.py NAME.8xp cases_NAME.py --shots shots/
-python3 -m pytest -q .claude/skills/ti84-notes-to-program/tests/
+python3 scripts/lint.py work/NAME/NAME.txt
+python3 scripts/build.py work/NAME/NAME.txt --name NAME          # writes work/NAME/NAME.8xp
+python3 scripts/run_cases.py work/NAME/NAME.8xp work/NAME/cases_NAME.py --shots work/NAME/shots
+python3 -m pytest -q tests/
 ```
 - `pip install tivars pillow pytest` if needed. Playwright and Chromium are for study-guide checks.
 - **Requirements:** 0 lint errors, all cases passing, and all skill tests passing.
@@ -101,7 +110,7 @@ Run the teacher check, the engineer/tester check, the real-calculator auditor an
 
 ### 7. Deliver
 1. Send the `.8xp` with SendUserFile, with this line: "In TI Connect CE, drag it onto the calculator (Replace if asked). Run it with prgm, NAME, enter enter. The title screen should say vN."
-2. Publish a preview artifact of the real screens: one strip per topic and a hero drawing. Use `examples/mohr/` tools and the gallery approach in build-log.md.
+2. Publish a preview artifact of the real screens: one strip per topic and a hero drawing. Adapt `examples/mohr/gallery.py` and `gallery_template.html` (set your key scripts per section).
 3. Give the install steps for TI Connect CE. On Windows that is the "TI Connect™ CE Software for Windows® (EXE)" download. ticalc.link works in Chrome/Edge (beta for the CE).
 4. Commit and push.
 
@@ -135,10 +144,12 @@ If she has a study-guide artifact:
 |---|---|
 | `scripts/build.py SRC --name NAME` | Source to .8xp with tivars. It refuses `→` in strings and commands stored as letters (missing trailing space), and swaps π, √ and ⁻¹ inside strings. |
 | `scripts/lint.py SRC` | Static checks for every known failure: banned constructs, Text rows, Output width, Menu limits, labels, Goto in blocks, unary minus, modes. |
-| `scripts/sim.py` | TI-BASIC simulator for this subset. It draws home and graph screens to PNG and fails on everything that failed on the real calculator. It is not a perfect emulator. |
+| `scripts/sim.py` | TI-BASIC simulator for this subset. It draws home and graph screens to PNG (at every Pause, key press, menu, Input and the end), and fails on everything that failed on the real calculator, including window min ≥ max. It is not a perfect emulator: overlaps of text and drawings, mode effects and memory are not modelled, so look at the screenshots and confirm on hardware. |
 | `scripts/run_cases.py PROG CASES` | Runs key-press cases and checks variables, screen text, errors and warnings. |
 | `scripts/make_solver.py` | Generates the Exam Solver section from a short spec. |
 | `scripts/make_debug.py` | Generates a numbered debug program for real-hardware errors. |
+| `examples/mohr/gallery.py` | Preview page of real screens (one strip per topic) to publish as an artifact. |
+| `examples/mohr/guide_shots.py`, `guide_insert.py` | Screenshots for each study-guide problem, and "Use your calculator" dropdowns inside a study-guide page. |
 | `tests/test_skill.py` | Proves the checks work by planting each real bug and the math slips, and requiring that something catches them. |
 
 ## Definition of done

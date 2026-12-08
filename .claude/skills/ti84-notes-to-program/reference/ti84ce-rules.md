@@ -5,9 +5,9 @@ What is proven to work on the student's real TI-84 Plus CE, and what broke on it
 ## Screen sizes
 - **Home screen:** 10 rows × 26 columns. `Output(row,col,…)` uses row 1–10 and column 1–26. Text that passes column 26 wraps onto the next row and writes over it.
 - **Graph screen:** 265 × 165 pixels. `Text(row,col,…)` takes whole numbers only.
-  - **Rows above 148 crashed** with ERR:DOMAIN. The bottom line of text sits at row 134–138.
-  - The splash text at row 148 worked.
-  - Keep columns at 230 or less, and leave room for the text width.
+  - **Rows:** row 152 crashed with ERR:DOMAIN and row 148 worked. Rows 149–151 are untested. Use rows 2–134 for content and 148 at most.
+  - **Columns:** constant text at column 230 or less, computed label positions at column 210 or less. Allow about 9 px per character, so the text must end before column 264. In v4 the 2θp value was moved from column 175 to 150 to be safe.
+  - **Positions must be whole numbers.** Round them with `iPart(` after clamping.
 - **Round circles:** ΔX must equal ΔY. Use `Xmin=M−132S`, `Xmax=M+132S`, `Ymin=−82S`, `Ymax=82S`, where S is the units per pixel.
 
 ## Proven safe on the real calculator (MOHR v5)
@@ -39,7 +39,8 @@ What is proven to work on the student's real TI-84 Plus CE, and what broke on it
 - **`→` inside a string** ends the string.
 - **`"` inside a string** is not possible.
 - **`±` and `≈`** are not tokens. Write "+/-", "or" or "about".
-- **`·`** does not tokenize. Use `×` or a space.
+- **`·` and `÷`** do not tokenize. Use `×`, `/` or a space. The lint tries to tokenize every string, so it agrees with the build.
+- **Window changes:** if Xmin ≥ Xmax at any moment, the result is ERR:WINDOW RANGE. Store `⁻1ᴇ50→Xmin`, `1ᴇ50→Xmax`, `⁻1ᴇ50→Ymin`, `1ᴇ50→Ymax` first, then the real window (fixed in MOHR v3).
 - **Unary minus must be `⁻`**, the (−) key. `-5` is ERR:SYNTAX.
 - **Goto or Menu( inside If-Then, For(, While or Repeat** leaks memory and ends in ERR:MEMORY. Put the jump after `End`, or use a single-line `If cond` followed by `Goto X`.
 - **Menu items starting with "1 …"**: the calculator adds `1:` itself, so the screen would show `1:1 …`.

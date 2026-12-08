@@ -17,6 +17,7 @@ Goto out of a block), every key was used, the program reached its end, and
 every expectation holds.
 """
 import importlib.util
+import re
 import math
 import sys
 from pathlib import Path
@@ -64,7 +65,8 @@ def run(program, cases, shots=None, quiet=False):
             if shots:
                 Path(shots).mkdir(parents=True, exist_ok=True)
                 for i, sh in enumerate(calc.shots):
-                    sh.image.save(Path(shots) / f"case{n:02d}_{i:02d}.png")
+                    tag = re.sub(r"[^A-Za-z0-9]+", "-", sh.label).strip("-")[:30]
+                    sh.image.save(Path(shots) / f"case{n:02d}_{i:02d}_{tag}.png")
         ok = not notes
         fails += not ok
         results.append((name, ok, notes))
